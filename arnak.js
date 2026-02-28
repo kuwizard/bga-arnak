@@ -3343,6 +3343,7 @@ function (dojo, declare) {
       dojo.subscribe("endTurn", this, "notif_endTurn");
       dojo.subscribe("deckDisplay", this, "notif_deckDisplay");
       dojo.subscribe("score", this, "notif_score");
+      dojo.subscribe("taupe", this, "notif_taupe");
 
       this.notifqueue.setSynchronous("moveCard", 800);
 
@@ -3887,6 +3888,9 @@ function (dojo, declare) {
       if (cT) {
         cT.incValue(a.score);
       }
+    },
+    notif_taupe: function(notif) {
+      console.log(notif.args);
     }
    });
 });

@@ -254,7 +254,7 @@ class arnak extends  Bga\GameFramework\Table
         $this->sqlWrapper->increasePlayerResource($playerId, "jewel", 50);
         $this->sqlWrapper->increasePlayerResource($playerId, "idol", 4);
         $this->sqlWrapper->increasePlayerResource($playerId, "idol_slot", 4);
-        $this->sqlWrapper->increasePlayerResource($playerId, "research_glass", 12);
+        $this->sqlWrapper->increasePlayerResource($playerId, "research_glass", 6);
         $this->sqlWrapper->increasePlayerResource($playerId, "research_book", 0);
       }
       else {
@@ -316,6 +316,13 @@ class arnak extends  Bga\GameFramework\Table
     $cards = [];
     if ($this->debugMode()) {
       $cards = [
+        Artifact::Guardians_Ocarina,
+        Artifact::Decorated_Horn,
+        Artifact::Sacred_Drum,
+        Artifact::Coconut_Flask,
+        Artifact::Ancient_Wine,
+        Artifact::Crystal_Earring,
+        Artifact::Obsidian_Earring,
         Artifact::Pathfinders_Sandals,
         Artifact::Ornate_Hammer,
         Artifact::War_Mask,
@@ -323,14 +330,31 @@ class arnak extends  Bga\GameFramework\Table
         Artifact::Inscribed_Blade,
         Artifact::Cleansing_Cauldron,
         Artifact::Treasure_Chest,
+        Artifact::Monkey_Medallion,
+        Artifact::War_Club,
+        Artifact::Ritual_Dagger,
 
-        Item::Theodolite,
+        Item::Sturdy_Boots,
         Item::Ostrich,
+        Item::Sea_Turtle,
+        Item::Aeroplane,
         Item::Hot_Air_Balloon,
+        Item::Army_Knife,
+        Item::Large_Backpack,
+        Item::Fishing_Rod,
+        Item::Precision_Compass,
+        Item::Theodolite,
+        Item::Hat,
+        Item::Automobile,
         Item::Tent,
         Item::Revolver,
         Item::Bear_Trap,
-        Item::Lantern
+        Item::Lantern,
+        Item::Binoculars,
+        Item::Dog,
+        Item::Horse,
+        Item::Pack_Donkey,
+        Item::Machete
       ];
     }
     else {
@@ -391,7 +415,7 @@ class arnak extends  Bga\GameFramework\Table
   function createAssistants($numPlayers) {
     $assistantIds = [];
     if ($this->debugMode()) {
-      $assistantIds = [1, 2, 10, 3, 4, 5, 6, 7, 8, 9, 11, 12];
+      $assistantIds = [3, 8, 2, 10, 7, 4, 5, 6, 9, 1, 11, 12];
     }
     else {
       $assistantIds = array_keys($this->material["base"]["assistants"]);
