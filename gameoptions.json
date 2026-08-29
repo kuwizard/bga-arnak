@@ -12,5 +12,17 @@
             }
         },
         "default": 1
+    },
+    "103": {
+        "name": "Surprise Shipment Expansion",
+        "values": {
+            "0": {
+                "name": "Disabled"
+            },
+            "1": {
+                "name": "Enabled"
+            }
+        },
+        "default": 0
     }
 }

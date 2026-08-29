@@ -43,6 +43,42 @@ enum Artifact: int {
   case Runes_of_the_Dead = 34;
   case Guardians_Crown = 35;
 
+  case Charmers_Flute = 36;
+  case Pathfinders_Mantle = 37;
+  case Mirror_Stone = 38;
+  case Ruby_Pedestal = 39;
+  case Totem_of_Trade = 40;
+
+  case Waystones = 41;
+  case Turquoise_Statue = 42;
+  case Albaster_Statue = 43;
+  case Untainted_Ruby = 44;
+  case Sunstone_Amulet = 45;
+
+  case Cursed_Runes = 46;
+  case Guardians_Maw = 47;
+  case Sistrum = 48;
+  case Runechime = 49;
+  case Obsedian_Feathers = 50;
+
+  case Twinfaced_Oracle = 51;
+  case Ritual_Incense = 52;
+  case Stones_of_Mourning = 53;
+  case Coins_of_Mourning = 54;
+  case Beads_of_Mourning = 55;
+
+  case Lesser_Tribute_Altar = 56;
+  case Greater_Tribute_Altar = 57;
+  case Grand_Tribute_Altar = 58;
+  case Footprints_of_Artan = 59;
+  case Fins_of_Telkal = 60;
+
+  case Ominous_Chalice = 61;
+  case Ominous_Medaillon = 62;
+  case Ominous_Warpaint = 63;
+  case Wings_of_AraAnu = 64;
+  case The_Golden_Wing = 65;
+
   public function type() {
     return "art";
   }
@@ -97,6 +133,30 @@ enum Item: int {
   case Chronometer = 39;
   case Theodolite = 40;
 
+  case Motorboat = 41;
+  case Buggy = 42;
+  case Glider = 43;
+  case Digging_Knife = 44;
+  case Metal_Detector = 45;
+
+  case Hammer = 46;
+  case Surveyors_Set = 47;
+  case Stew_Pot = 48;
+  case Kitten = 49;
+  case Puppy = 50;
+
+  case Shipping_Crate = 51;
+  case Calendar = 52;
+  case Rope_Ladder = 53;
+  case Crossbow = 54;
+  case Stone_Rubbing = 55;
+
+  case Plaster_Casting = 56;
+  case Thermometer = 57;
+  case Llama = 58;
+  case Fancy_Tea_Set = 59;
+  case Idol_Research = 60;
+
   public function type() {
     return "item";
   }
@@ -121,24 +181,52 @@ enum Effect: string {
 
 class GameData {
   public function __construct($game) {
-    $this->game = $game;
-    $this->material = &$this->game->material;
+    $this->game = &$game;
+    $this->material = &$game->material;
+  }
+
+  private function sets() {
+    $sets = ["base"];
+    if ($this->game->surpriseShipment()) {
+      array_push($sets, "surpriseShipment");
+    }
+    return $sets;
   }
 
   public function mergedMaterial() {
     $merged = [
-      "cards" => $this->material["cards"],
-      "assistants" => $this->material["assistants"],
+      "cards" => ["art" => [], "item" =>[], "basic" => $this->material["base"]["cards"]["basic"]],
+      "assistants" => $this->material["base"]["assistants"],
       "research" => $this->research(),
       "travelCost" => $this->travelCost(),
-      "sites" => $this->material["sites"],
-      "guardians" => $this->material["guardians"]
+      "sites" => ["basic" => $this->material["base"]["sites"]["basic"], "small" =>[], "big" => []],
+      "guardians" => $this->material["base"]["guardians"]
     ];
+    foreach ($this->sets() as $set) {
+      foreach ($this->material[$set]["cards"]["art"] as $num => $obj) {
+        $merged["cards"]["art"][$num] = $obj;
+      }
+      foreach ($this->material[$set]["cards"]["item"] as $num => $obj) {
+        $merged["cards"]["item"][$num] = $obj;
+      }
+      foreach ($this->material[$set]["sites"]["small"] as $num => $site) {
+        $merged["sites"]["small"][$num] = $site;
+      }
+      foreach ($this->material[$set]["sites"]["big"] as $num => $site) {
+        $merged["sites"]["big"][$num] = $site;
+      }
+    }
     return $merged;
   }
 
   private function card($card) {
-    return $this->material["cards"][$card->type()][$card->value];
+    foreach ($this->sets() as $set) {
+      $cardsSet = &$this->material[$set]["cards"][$card->type()];
+      if (isset($cardsSet[$card->value])) {
+        return $cardsSet[$card->value];
+      }
+    }
+    return NULL;
   }
 
   public function cardName($card) {
@@ -175,16 +263,24 @@ class GameData {
     }
   }
 
+  public function cardSpecial($card) {
+    $cardData = $this->card($card);
+    if (isset($cardData["special"])) {
+      return $cardData["special"];
+    }
+    return NULL;
+  }
+
   public function cardVarname($card) {
     return $this->card($card)["varname"];
   }
 
   public function assistantPower($num, $gold) {
-    return $this->material["assistants"][$num][$gold?"gold":"silver"];
+    return $this->material["base"]["assistants"][$num][$gold?"gold":"silver"];
   }
 
   private function travelCost() {
-    return $this->game->birdTemple() ? $this->material["travelCost"]["bird"] : $this->material["travelCost"]["snake"];
+    return $this->game->birdTemple() ? $this->material["base"]["travelCost"]["bird"] : $this->material["base"]["travelCost"]["snake"];
   }
 
   public function siteTravelCost($no, $slot) {
@@ -192,19 +288,25 @@ class GameData {
   }
 
   public function guardianCost($num) {
-    return $this->material["guardians"][$num]["cost"];
+    return $this->material["base"]["guardians"][$num]["cost"];
   }
 
   public function guardianBoon($num) {
-    return $this->material["guardians"][$num]["boon"];
+    return $this->material["base"]["guardians"][$num]["boon"];
   }
 
   public function siteEffects($size, $num) {
-    return $this->material["sites"][$size][$num];
+    foreach ($this->sets() as $set) {
+      $sites = &$this->material[$set]["sites"][$size];
+      if (isset($sites[$num])) {
+        return $sites[$num];
+      }
+    }
+    return NULL;
   }
 
   private function research() {
-    return $this->game->birdTemple() ? $this->material["research"]["bird"] : $this->material["research"]["snake"];
+    return $this->game->birdTemple() ? $this->material["base"]["research"]["bird"] : $this->material["base"]["research"]["snake"];
   }
 
   public function researchCost($to) {

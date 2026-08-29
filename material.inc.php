@@ -108,6 +108,63 @@ $cards = [
   ]
 ];
 
+$cardsSurpriseShipment = [
+  "art" => [
+    36 => ["cost" => 3, "points" => 1,  "travel" => [PLANE], "varname" => "Artifact_Charmers_Flute",        "name" => clienttranslate("Charmer's Flute")],
+    37 => ["cost" => 5, "points" => 3,  "travel" => [PLANE], "varname" => "Artifact_Pathfinders_Mantle",    "name" => clienttranslate("Pathfinder's Mantle")],
+    38 => ["cost" => 4, "points" => 2,  "travel" => [PLANE], "varname" => "Artifact_Mirror_Stone",          "name" => clienttranslate("Mirror Stone")],
+    39 => ["cost" => 4, "points" => 2,  "travel" => [PLANE], "varname" => "Artifact_Ruby_Pedestal",         "name" => clienttranslate("Ruby Pedestal")],
+    40 => ["cost" => 2, "points" => 1,  "travel" => [PLANE], "varname" => "Artifact_Totem_of_Trade",        "name" => clienttranslate("Totem of Trade")],
+    41 => ["cost" => 4, "points" => 1,  "travel" => [PLANE], "varname" => "Artifact_Waystones",             "name" => clienttranslate("Waystones")],
+    42 => ["cost" => 3, "points" => 1,  "travel" => [PLANE], "varname" => "Artifact_Turquoise_Statue",      "name" => clienttranslate("Turquoise Statue")],
+    43 => ["cost" => 3, "points" => 2,  "travel" => [PLANE], "varname" => "Artifact_Albaster_Statue",       "name" => clienttranslate("Albaster Statue")],
+    44 => ["cost" => 3, "points" => 2,  "travel" => [PLANE], "varname" => "Artifact_Untainted_Ruby",        "name" => clienttranslate("Untainted Ruby")],
+    45 => ["cost" => 2, "points" => 1,  "travel" => [PLANE], "varname" => "Artifact_Sunstone_Amulet",       "name" => clienttranslate("Sunstone Amulet")],
+    46 => ["cost" => 3, "points" => 2,  "travel" => [PLANE], "varname" => "Artifact_Cursed_Runes",          "name" => clienttranslate("Cursed Runes")],
+    47 => ["cost" => 4, "points" => 2,  "travel" => [PLANE], "varname" => "Artifact_Guardians_Maw",         "name" => clienttranslate("Guardian's Maw")],
+    48 => ["cost" => 3, "points" => 1,  "travel" => [PLANE], "varname" => "Artifact_Sistrum",               "name" => clienttranslate("Sistrum")],
+    49 => ["cost" => 2, "points" => 1,  "travel" => [PLANE], "varname" => "Artifact_Runechime",             "name" => clienttranslate("Runechime")],
+    50 => ["cost" => 3, "points" => 1,  "travel" => [PLANE], "varname" => "Artifact_Obsedian_Feathers",     "name" => clienttranslate("Obsedian Feathers")],
+    51 => ["cost" => 4, "points" => 2,  "travel" => [PLANE], "varname" => "Artifact_Twin_faced_Oracle",     "name" => clienttranslate("Twin-faced Oracle")],
+    52 => ["cost" => 3, "points" => 1,  "travel" => [PLANE], "varname" => "Artifact_Ritual_Incense",        "name" => clienttranslate("Ritual Incense")],
+    53 => ["cost" => 3, "points" => 1,  "travel" => [PLANE], "varname" => "Artifact_Stones_of_Mourning",    "name" => clienttranslate("Stones of Mourning")],
+    54 => ["cost" => 3, "points" => 1,  "travel" => [PLANE], "varname" => "Artifact_Coins_of_Mourning",     "name" => clienttranslate("Coins of Mourning")],
+    55 => ["cost" => 3, "points" => 1,  "travel" => [PLANE], "varname" => "Artifact_Beads_of_Mourning",     "name" => clienttranslate("Beads of Mourning")],
+    56 => ["cost" => 2, "points" => 1,  "travel" => [PLANE], "varname" => "Artifact_Lesser_Tribute_Altar",  "name" => clienttranslate("Lesser Tribute Altar"),  "special" => ["mixedCost" => true]],
+    57 => ["cost" => 3, "points" => 1,  "travel" => [PLANE], "varname" => "Artifact_Greater_Tribute_Altar", "name" => clienttranslate("Greater Tribute Altar"), "special" => ["mixedCost" => true]],
+    58 => ["cost" => 4, "points" => 1,  "travel" => [PLANE], "varname" => "Artifact_Grand_Tribute_Altar",   "name" => clienttranslate("Grand Tribute Altar"),   "special" => ["mixedCost" => true]],
+    59 => ["cost" => 2, "points" => 2,  "travel" => [PLANE], "varname" => "Artifact_Footprints_of_Artan",   "name" => clienttranslate("Footprints of Artan")],
+    60 => ["cost" => 2, "points" => 2,  "travel" => [PLANE], "varname" => "Artifact_Fins_of_Telkal",        "name" => clienttranslate("Fins of Telkal")],
+    61 => ["cost" => 1, "points" => -1, "travel" => [PLANE], "varname" => "Artifact_Ominous_Chalice",       "name" => clienttranslate("Ominous Chalice"),       "special" => ["exiling" => ["fear" => 1, "coins" => 1]]],
+    62 => ["cost" => 2, "points" => -2, "travel" => [PLANE], "varname" => "Artifact_Ominous_Medaillon",     "name" => clienttranslate("Ominous Medaillon"),     "special" => ["exiling" => ["fear" => 1]]],
+    63 => ["cost" => 2, "points" => -3, "travel" => [PLANE], "varname" => "Artifact_Ominous_Warpaint",      "name" => clienttranslate("Ominous Warpaint"),      "special" => ["exiling" => ["fear" => 2]]],
+    64 => ["cost" => 2, "points" => 1,  "travel" => [PLANE], "varname" => "Artifact_Wings_of_Ara_Anu",      "name" => clienttranslate("Wings of Ara-Anu")],
+    65 => ["cost" => 4, "points" => 2,  "travel" => [PLANE], "varname" => "Artifact_The_Golden_Wing",       "name" => clienttranslate("The Golden Wing")]
+  ],
+  "item" => [
+    41 => ["cost" => 2, "points" => 2, "travel" => [SHIP, SHIP],   "action" => "free",    "exileItself" => false, "varname" => "Item_Motorboat",       "name" => clienttranslate("Motorboat")],
+    42 => ["cost" => 2, "points" => 2, "travel" => [CAR, CAR],     "action" => "free",    "exileItself" => false, "varname" => "Item_Buggy",           "name" => clienttranslate("Buggy")],
+    43 => ["cost" => 2, "points" => 1, "travel" => [PLANE, PLANE], "action" => "free",    "exileItself" => false, "varname" => "Item_Glider",          "name" => clienttranslate("Glider")],
+    44 => ["cost" => 2, "points" => 1, "travel" => [CAR],          "action" => "free",    "exileItself" => false, "varname" => "Item_Digging_Knife",   "name" => clienttranslate("Digging Knife")],
+    45 => ["cost" => 3, "points" => 2, "travel" => [CAR, CAR],     "action" => "complex", "exileItself" => false, "varname" => "Item_Metal_Detector",  "name" => clienttranslate("Metal Detector")],
+    46 => ["cost" => 1, "points" => 1, "travel" => [SHIP],         "action" => "main",    "exileItself" => false, "varname" => "Item_Hammer",          "name" => clienttranslate("Hammer")],
+    47 => ["cost" => 2, "points" => 2, "travel" => [SHIP, SHIP],   "action" => "complex", "exileItself" => false, "varname" => "Item_Surveyors_Set",   "name" => clienttranslate("Surveyor's Set")],
+    48 => ["cost" => 2, "points" => 1, "travel" => [SHIP],         "action" => "complex", "exileItself" => false, "varname" => "Item_Stew_Pot",        "name" => clienttranslate("Stew Pot")],
+    49 => ["cost" => 1, "points" => 1, "travel" => [CAR],          "action" => "complex", "exileItself" => false, "varname" => "Item_Kitten",          "name" => clienttranslate("Kitten")],
+    50 => ["cost" => 2, "points" => 1, "travel" => [SHIP],         "action" => "complex", "exileItself" => false, "varname" => "Item_Puppy",           "name" => clienttranslate("Puppy")],
+    51 => ["cost" => 3, "points" => 1, "travel" => [SHIP, SHIP],   "action" => "main",    "exileItself" => false, "varname" => "Item_Shipping_Crate",  "name" => clienttranslate("Shipping Crate")],
+    52 => ["cost" => 2, "points" => 1, "travel" => [SHIP, SHIP],   "action" => "main",    "exileItself" => false, "varname" => "Item_Calendar",        "name" => clienttranslate("Calendar")],
+    53 => ["cost" => 4, "points" => 2, "travel" => [CAR, SHIP],    "action" => "complex", "exileItself" => false, "varname" => "Item_Rope_Ladder",     "name" => clienttranslate("Rope Ladder")],
+    54 => ["cost" => 3, "points" => 2, "travel" => [CAR],          "action" => "main",    "exileItself" => false, "varname" => "Item_Crossbow",        "name" => clienttranslate("Crossbow")],
+    55 => ["cost" => 2, "points" => 1, "travel" => [CAR],          "action" => "free",    "exileItself" => false, "varname" => "Item_Stone_Rubbing",   "name" => clienttranslate("Stone Rubbing")],
+    56 => ["cost" => 3, "points" => 1, "travel" => [CAR],          "action" => "main",    "exileItself" => false, "varname" => "Item_Plaster_Casting", "name" => clienttranslate("Plaster Casting")],
+    57 => ["cost" => 2, "points" => 1, "travel" => [CAR],          "action" => "main",    "exileItself" => false, "varname" => "Item_Thermometer",     "name" => clienttranslate("Thermometer")],
+    58 => ["cost" => 4, "points" => 2, "travel" => [CAR, CAR],     "action" => "main",    "exileItself" => false, "varname" => "Item_Llama",           "name" => clienttranslate("Llama")],
+    59 => ["cost" => 2, "points" => 2, "travel" => [SHIP],         "action" => "main",    "exileItself" => false, "varname" => "Item_Fancy_Tea_Set",   "name" => clienttranslate("Fancy Tea Set")],
+    60 => ["cost" => 3, "points" => 1, "travel" => [SHIP],         "action" => "main",    "exileItself" => false, "varname" => "Item_Idol_Research",   "name" => clienttranslate("Idol Research")]
+  ]
+];
+
 $assistants = [
   1  => ["silver" => ["resources" => ["coins" => 2]],                       "gold" => ["resources" => ["coins" => 3]]],
   2  => ["silver" => ["resources" => ["tablet" => 1]],                      "gold" => ["resources" => ["tablet" => 1, "coins" => 1]]],
@@ -275,6 +332,16 @@ $sites = [
   ]
 ];
 
+$sitesSurpriseShipment = [
+  "small" => [
+    11 => ["buyfreeitem" => ["coins" => 1, "compass" => 2]]
+  ],
+  "big" => [
+    7 => ["coins" => 1, "arrowhead" => 1, "idolback" => 1],
+    8 => ["jewel" => 1, "idolback" => 1]
+  ]
+];
+
 $guardians = [
     1 =>  ["cost" => ["compass" => 1, "coins" => 1, "arrowhead" => 1],      "boon" => ["travel" => [SHIP]]],
     2 =>  ["cost" => ["discard" => 1, "coins" => 1, "arrowhead" => 1],      "boon" => ["exile" => 1]],
@@ -294,12 +361,18 @@ $guardians = [
 ];
 
 $this->material = [
-  "cards" => $cards,
-  "assistants" => $assistants,
-  "research" => ["bird" => $birdResearch, "snake" => $snakeResearch],
-  "travelCost" => ["bird" => $birdTravelCost, "snake" => $snakeTravelCost],
-  "sites" => $sites,
-  "guardians" => $guardians
+  "base" => [
+    "cards" => $cards,
+    "assistants" => $assistants,
+    "research" => ["bird" => $birdResearch, "snake" => $snakeResearch],
+    "travelCost" => ["bird" => $birdTravelCost, "snake" => $snakeTravelCost],
+    "sites" => $sites,
+    "guardians" => $guardians
+  ],
+  "surpriseShipment" => [
+    "cards" => $cardsSurpriseShipment,
+    "sites" => $sitesSurpriseShipment
+  ]
 ];
 
 ?>
