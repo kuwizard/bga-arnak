@@ -293,6 +293,17 @@ class arnak extends  Bga\GameFramework\Table
     $this->sqlWrapper->createBoardPositions($boardPositions);
   }
 
+  function subsetCards($set, $type) {
+    $cards = [];
+    if ($type == "art") {
+      $cards = array_map(function($num){return Artifact::from($num);}, array_keys($this->material[$set]["cards"]["art"]));
+    }
+    else if($type == "item") {
+      $cards = array_map(function($num){return Item::from($num);}, array_keys($this->material[$set]["cards"]["item"]));
+    }
+    return $cards;
+  }
+
   function createCards() {
     $cards = [];
     if ($this->debugMode()) {
@@ -314,11 +325,24 @@ class arnak extends  Bga\GameFramework\Table
         Item::Lantern
       ];
     }
+    else {
+      foreach (["art", "item"] as $type) {
+        $typeCards = $this->subsetCards("base", $type);
+        if ($this->surpriseShipment()) {
+          $typeCards = array_merge($typeCards, $this->subsetCards("surpriseShipment", $type));
+        }
+        shuffle($typeCards);
+        $cards = array_merge($cards, $typeCards);
+      }
+    }
     $this->sqlWrapper->createCards($cards, NULL, 'deck');
   }
 
   function createSites() {
-    $bigLocationIds = array_keys($this->material["sites"]["big"]);
+    $bigLocationIds = array_keys($this->material["base"]["sites"]["big"]);
+    if ($this->surpriseShipment()) {
+      $bigLocationIds = array_merge($bigLocationIds, array_keys($this->material["surpriseShipment"]["sites"]["big"]));
+    }
     shuffle($bigLocationIds);
     $this->sqlWrapper->createLocations($bigLocationIds, "big", true);
 
@@ -327,12 +351,19 @@ class arnak extends  Bga\GameFramework\Table
       $smallLocationIds = [5, 7, 8, 9, 1, 2, 3, 4];
     }
     else {
-      $smallLocationIds = array_keys($this->material["sites"]["small"]);
+      $smallLocations = $this->material["base"]["sites"]["small"];
+      if ($this->surpriseShipment()) {
+        unset($smallLocations[1]);
+      }
+      $smallLocationIds = array_keys($smallLocations);
+      if ($this->surpriseShipment()) {
+        $smallLocationIds = array_merge($smallLocationIds, array_keys($this->material["surpriseShipment"]["sites"]["small"]));
+      }
       shuffle($smallLocationIds);
     }
     $this->sqlWrapper->createLocations($smallLocationIds, "small", true);
 
-    $basicLocationIds = array_keys($this->material["sites"]["basic"]);
+    $basicLocationIds = array_keys($this->material["base"]["sites"]["basic"]);
     $this->sqlWrapper->createLocations($basicLocationIds, "basic", false);
   }
 
@@ -343,7 +374,7 @@ class arnak extends  Bga\GameFramework\Table
       $guardianIds = [7, 8, 9, 1, 2, 3, 4];
     }
     else {
-      $guardianIds = array_keys($this->material["guardians"]);
+      $guardianIds = array_keys($this->material["base"]["guardians"]);
       shuffle($guardianIds);
     }
     $this->sqlWrapper->createGuardians($guardianIds);
@@ -355,7 +386,7 @@ class arnak extends  Bga\GameFramework\Table
       $assistantIds = [1, 2, 10, 3, 4, 5, 6, 7, 8, 9, 11, 12];
     }
     else {
-      $assistantIds = array_keys($this->material["assistants"]);
+      $assistantIds = array_keys($this->material["base"]["assistants"]);
       shuffle($assistantIds);
     }
     $stacks = [1 => [], 2 => [], 3 => [], 4 => []];
@@ -476,6 +507,7 @@ class arnak extends  Bga\GameFramework\Table
     }
     $result['bird_temple'] = $this->birdTemple();
     $result["turn_based"] = $this->bga->tableOptions->isTurnBased();
+    $result['surprise_shipment'] = $this->surpriseShipment();
     $result['start_player'] = $this->getGameStateValue("start-player");
 
     $result['material'] = $this->gameData->mergedMaterial();
@@ -539,6 +571,10 @@ class arnak extends  Bga\GameFramework\Table
 
   function birdTemple() {
     return $this->bga->tableOptions->get(100) == 1;
+  }
+
+  function surpriseShipment() {
+    return $this->bga->tableOptions->get(103) == 1;
   }
 
   function staffPosition() {
