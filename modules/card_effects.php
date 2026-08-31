@@ -28,12 +28,14 @@ class CardEffects {
     switch($artifact) {
       case Artifact::Pathfinders_Sandals:
       case Artifact::Pathfinders_Staff:
+      case Artifact::Pathfinders_Mantle:
         $movement = JSON_DECODE($arg);
         $to = $movement->to;
         $from = $movement->from;
         $site = $game->sqlWrapper->getSite($to);
         if (($artifact == Artifact::Pathfinders_Sandals && !$game->checkSiteSize($site, ["basic"])) ||
-            ($artifact == Artifact::Pathfinders_Staff && !$game->checkSiteSize($site, ["basic", "small"]))) {
+            ($artifact == Artifact::Pathfinders_Staff && !$game->checkSiteSize($site, ["basic", "small"])) ||
+            ($artifact == Artifact::Pathfinders_Mantle && !$game->checkSiteSize($site, ["small", "big"]))) {
           throw new BgaUserException(clienttranslate("The site you are trying to move to is not valid"));
         }
         $game->moveToSite($to, [], $from);
