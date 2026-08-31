@@ -1610,6 +1610,7 @@ function (dojo, declare) {
       switch(cardInfo.varname) {
         case "Artifact_Pathfinders_Sandals":
         case "Artifact_Pathfinders_Staff":
+        case "Artifact_Pathfinders_Mantle":
           var workersOnBoard = dojo.query(".meeple.onboard." + this.playerColor(this.player_id));
           switch(workersOnBoard.length) {
             case 0:
@@ -1752,8 +1753,15 @@ function (dojo, declare) {
             site.classList.add("highlight-turn");
         }
       }
-      if( artVarName == "Artifact_Pathfinders_Staff" ) {
+      if( artVarName == "Artifact_Pathfinders_Staff" || artVarName == "Artifact_Pathfinders_Mantle") {
         for( var site of dojo.query(".location-wrap.small") ) {
+          var position = dojo.attr(site,"data-position");
+          if( dojo.query(`.meeple[data-position=${position}]`).length < 1 )
+            site.classList.add("highlight-turn");
+        }
+      }
+      if( artVarName == "Artifact_Pathfinders_Mantle") {
+        for( var site of dojo.query(".location-wrap.big") ) {
           var position = dojo.attr(site,"data-position");
           if( dojo.query(`.meeple[data-position=${position}]`).length < 1 )
             site.classList.add("highlight-turn");
