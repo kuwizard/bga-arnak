@@ -342,6 +342,17 @@ class CardEffects {
           $game->siteEffect($site["size"], $site["location_num"], true);
         }
         break;
+      case Artifact::Mirror_Stone:
+        $sites = JSON_DECODE($arg);
+        $site = $game->sqlWrapper->getSite($sites[0]);
+        if ($game->isUnoccupied($site)) {
+          throw new BgaUserException(clienttranslate("That is not an occupied site"));
+        }
+        if (!$game->checkSiteSize($site, ["basic", "small"])) {
+          throw new BgaUserException(clienttranslate("That is not a basecamp or level 1 discovered site"));
+        }
+        $game->siteEffect($site["size"], $site["location_num"]);
+        break;
     }
     if( $artifact == Artifact::War_Mask ||
         $artifact == Artifact::Treasure_Chest ||

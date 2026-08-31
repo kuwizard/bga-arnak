@@ -1717,6 +1717,16 @@ function (dojo, declare) {
           }
           dojo.query(".camp-" + playerId + " .assistant").addClass("highlight-turn");
           break;
+        case "Artifact_Mirror_Stone":
+          this.stateArgs.selectedSites(1);
+          this.setClientState("selectCardSite", {descriptionmyturn: _("You must select a site"), args: this.stateArgs.get()});
+          for (var candidate of dojo.query(".location-wrap.basic, .location-wrap.small")) {
+            var pos = candidate.dataset.position;
+            if (dojo.query(`.meeple.onboard[data-position=${pos}]`).length > 0) {
+              candidate.classList.add("highlight-turn");
+            }
+          }
+          break;
         default:
           stateSet = false;
       }
