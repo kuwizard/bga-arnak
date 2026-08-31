@@ -320,6 +320,26 @@ class CardEffects {
         $this->game->sqlWrapper->setGuardianPosition($siteFrom, $to, ["msg" => clienttranslate('${player_name} moves a guardian to another site')]);
         $game->siteEffect($siteTo["size"], $siteTo["location_num"]);
         break;
+      case Artifact::Charmers_Flute:
+        $choice = JSON_DECODE($arg);
+        if ($choice->assistant) {
+          $assistant = $game->sqlWrapper->getAssistantFromNum($choice->assNum);
+          if ($assistant["in_hand"] != $this->playerId) {
+            throw new BgaUserException(clienttranslate("You must select an assistant from your board"));
+          }
+          $game->refreshAssistant($choice->assNum);
+        }
+        else {
+          $site = $game->sqlWrapper->getSite($choice->siteId);
+          if ($game->isUnoccupiedByAnyOtherPlayer($site, $this->playerId)) {
+            throw new BgaUserException(clienttranslate("You must select a site occupied by another player"));
+          }
+          if (!$game->checkSiteSize($site, ["small"])) {
+            throw new BgaUserException(clienttranslate("That is not a small discovered site"));
+          }
+          $game->siteEffect($site["size"], $site["location_num"], true);
+        }
+        break;
     }
     if( $artifact == Artifact::War_Mask ||
         $artifact == Artifact::Treasure_Chest ||
@@ -338,7 +358,8 @@ class CardEffects {
         $artifact == Artifact::Sacred_Drum ||
         $artifact == Artifact::Traders_Coins ||
         $artifact == Artifact::Stone_Key ||
-        $artifact == Artifact::Runes_of_the_Dead ) {
+        $artifact == Artifact::Runes_of_the_Dead ||
+        $artifact == Artifact::Charmers_Flute ) {
       $game->artDone();
     }
     else {
