@@ -1706,6 +1706,16 @@ function (dojo, declare) {
           this.stateArgs.set({cost: "compass"});
           this.setClientState("payArtExtra", {descriptionmyturn: _("Pay 1 compass"), args: this.stateArgs.get()});
           break;
+        case "Artifact_Charmers_Flute":
+          this.setClientState("selectCardSiteOrAssistant", {descriptionmyturn: _("Choose an assistant to refresh or an occupied site"), args: this.stateArgs.get()});
+          for (var candidate of dojo.query(".location-wrap.small")) {
+            var pos = candidate.dataset.position;
+            if (dojo.query(`.meeple.onboard[data-position=${pos}]`).length - dojo.query(`.meeple.onboard.${color}[data-position=${pos}]`).length > 0) {
+              candidate.classList.add("highlight-turn");
+            }
+          }
+          dojo.query(".camp-" + playerId + " .assistant").addClass("highlight-turn");
+          break;
         default:
           stateSet = false;
       }
@@ -1885,6 +1895,13 @@ function (dojo, declare) {
             lock: true
           }, this, function(result) {});
           break;
+        case "selectCardSiteOrAssistant":
+          this.ajaxcall("/arnak/arnak/playCard.html", {
+            cardId: stateArgs.card.id,
+            arg: btoa(JSON.stringify({assistant: false, siteId: siteSelected})),
+            lock: true
+          }, this, function(result) {}, this.cancelClientstate );
+          break;
         default:
           var siteDiscovered = dojo.query(".location-position-" + siteSelected)[0];
           if (dojo.hasClass(siteDiv, "selected") || (siteDiscovered && dojo.hasClass(siteDiscovered, "selected"))) {
@@ -1983,6 +2000,14 @@ function (dojo, declare) {
         this.ajaxcall("/arnak/arnak/playCard.html", {
           cardId: stateArgs.card.id,
           arg: btoa(JSON.stringify({oldAss: stateArgs.hornOld, newAss: num})),
+          lock: true
+        }, this, function(result) {});
+        return;
+      }
+      if (this.gamedatas.gamestate["name"] == "selectCardSiteOrAssistant") {
+        this.ajaxcall("/arnak/arnak/playCard.html", {
+          cardId: stateArgs.card.id,
+          arg: btoa(JSON.stringify({assistant: true, assNum: num})),
           lock: true
         }, this, function(result) {});
         return;
