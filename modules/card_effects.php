@@ -354,6 +354,10 @@ class CardEffects {
         }
         $game->siteEffect($site["size"], $site["location_num"]);
         break;
+      case Artifact::Ruby_Pedestal:
+        $this->gainCardResource("idol_slot", 1);
+        $this->gainCardResource("jewel", 1);
+        break;
     }
     if( $artifact == Artifact::War_Mask ||
         $artifact == Artifact::Treasure_Chest ||
@@ -373,7 +377,8 @@ class CardEffects {
         $artifact == Artifact::Traders_Coins ||
         $artifact == Artifact::Stone_Key ||
         $artifact == Artifact::Runes_of_the_Dead ||
-        $artifact == Artifact::Charmers_Flute && $choice->assistant ) {
+        $artifact == Artifact::Charmers_Flute && $choice->assistant ||
+        $artifact == Artifact::Ruby_Pedestal ) {
       $game->artDone();
     }
     else {
