@@ -357,6 +357,14 @@ class CardEffects {
         $this->gainCardResource("idol_slot", 1);
         $this->gainCardResource("jewel", 1);
         break;
+      case Artifact::Totem_of_Trade:
+        $choices = JSON_DECODE($arg);
+        if (count($choices) != 2) {
+          throw new BgaUserException("Invalid upgrade count");
+        }
+        $game->upgrade($choices[0], true);
+        $game->upgrade($choices[1], true);
+        break;
     }
     if( $artifact == Artifact::War_Mask ||
         $artifact == Artifact::Treasure_Chest ||
@@ -377,7 +385,8 @@ class CardEffects {
         $artifact == Artifact::Stone_Key ||
         $artifact == Artifact::Runes_of_the_Dead ||
         $artifact == Artifact::Charmers_Flute ||
-        $artifact == Artifact::Ruby_Pedestal ) {
+        $artifact == Artifact::Ruby_Pedestal ||
+        $artifact == Artifact::Totem_of_Trade) {
       $game->artDone();
     }
     else {

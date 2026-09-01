@@ -1688,8 +1688,11 @@ function (dojo, declare) {
           break;
         case "Artifact_Traders_Scales":
         case "Artifact_Traders_Coins":
-          this.stateArgs.upgrades(1);
-          this.setClientState("cardUpgrade", {descriptionmyturn: _("You may select one option"), args: this.stateArgs.get()});
+        case "Artifact_Totem_of_Trade":
+          var upgradesNeeded = (cardInfo.varname == "Artifact_Totem_of_Trade") ? 2 : 1;
+          this.stateArgs.upgrades(upgradesNeeded);
+          var descriptionPrefix = (upgradesNeeded > 1)?_("First upgarde : "):"";
+          this.setClientState("cardUpgrade", {descriptionmyturn: descriptionPrefix + _("You may select one option"), args: this.stateArgs.get()});
           break;
         case "Artifact_Ceremonial_Rattle":
           this.setClientState("artSelectAss", {descriptionmyturn: _("You must choose an assistant to refresh"), args: this.stateArgs.get()});
@@ -2231,7 +2234,7 @@ function (dojo, declare) {
         case "cardUpgrade":
           this.stateArgs.addUpgrade(type);
           if (!this.stateArgs.enoughUpgrades()) {
-            this.setClientState("cardUpgrade", {descriptionmyturn: _("You may select one option"), args: this.stateArgs.get()});
+            this.setClientState("cardUpgrade", {descriptionmyturn: _("Second upgrade : ") + _("You may select one option"), args: this.stateArgs.get()});
           }
           else {
             this.ajaxcall("/arnak/arnak/playCard.html", {
