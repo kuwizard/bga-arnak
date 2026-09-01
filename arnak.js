@@ -622,32 +622,38 @@ function (dojo, declare) {
     },
     newSite: function(size, num, position) {
       var board = dojo.query(".arnak-board")[0];
-      var siteWrap = dojo.create("div");
-      siteWrap.dataset.position = position;
-      dojo.addClass(siteWrap, "location-wrap " + size);
+
+      var siteWrap = position.type ? undefined : dojo.query(`.location-wrap[data-position=${position}]`)[0];
+      if (!siteWrap) {
+        siteWrap = dojo.create("div");
+        dojo.addClass(siteWrap, "location-wrap " + size);
+        siteWrap.dataset.position = position;
+        if (position.type) {
+          var cardDiv = dojo.query(`.card[data-cardtype='art'][data-cardnum=${position.id}]`)[0];
+          var left = dojo.style(cardDiv, "left");
+          var top = dojo.style(cardDiv, "top");
+          siteWrap.style.left = left + "px";
+          siteWrap.style.top = top + "px";
+          siteWrap.style.transform = "scale(0.7)";
+        }
+        else {
+          dojo.style(siteWrap, "left", this.siteBoxes[position].x + "%");
+          dojo.style(siteWrap, "top", this.siteBoxes[position].y + "%");
+          dojo.place(siteWrap, board);
+        }
+      }
+
       var siteDiv = dojo.create("div");
       siteDiv.dataset.num = num;
       siteDiv.dataset.size = size;
       var size = size;
       dojo.addClass(siteDiv, "location " + size + " location-" + num + " location-position-" + position);
       siteDiv.id = "site-" + size + "-" + num;
-      dojo.place(siteDiv, siteWrap);
+      dojo.place(siteDiv, siteWrap, "first");
 
       if (position.type) {
-        var cardDiv = dojo.query(`.card[data-cardtype='art'][data-cardnum=${position.id}]`)[0];
-        var left = dojo.style(cardDiv, "left");
-        var top = dojo.style(cardDiv, "top");
-        siteWrap.style.left = left + "px";
-        siteWrap.style.top = top + "px";
-        siteWrap.style.transform = "scale(0.7)";
-
         dojo.place(siteWrap, cardDiv.parentNode);
         setTimeout(function(el, app) {app.fadeOutAndDestroy(el);}, 4500, siteWrap, this);
-      }
-      else {
-        dojo.style(siteWrap, "left", this.siteBoxes[position].x + "%");
-        dojo.style(siteWrap, "top", this.siteBoxes[position].y + "%");
-        dojo.place(siteWrap, board);
       }
     },
     boonDiv: function(num, format, playerId) {
@@ -1730,6 +1736,21 @@ function (dojo, declare) {
             }
           }
           break;
+        case "Artifact_Waystones":
+          var smallSites = dojo.query(".location-wrap.small");
+          if (smallSites.length > 1) {
+            this.stateArgs.selectedSites(3);
+            this.setClientState("selectCardSite", {descriptionmyturn: _("Select first site to swap"), args: this.stateArgs.get()});
+          }
+          else if(smallSites.length == 1) {
+            this.stateArgs.selectedSites(1);
+            this.setClientState("selectCardSite", {descriptionmyturn: _("Select a site to activate"), args: this.stateArgs.get()});
+          }
+          else {
+            this.showMessage("No available level 1 site", "error");
+          }
+          smallSites.addClass("highlight-turn");
+          break;
         default:
           stateSet = false;
       }
@@ -1886,6 +1907,15 @@ function (dojo, declare) {
             switch (this.material.cards[stateArgs.card.type][stateArgs.card.num].varname) {
               case "Artifact_Star_Charts":
                 this.setClientState("selectCardSite", {descriptionmyturn: _("Select second basecamp site to activate"), args: stateArgs});
+                break;
+              case "Artifact_Waystones":
+                var selected = stateArgs.selectedSites.selected;
+                if (selected.length == 1) {
+                  this.setClientState("selectCardSite", {descriptionmyturn: _("Select second site to swap"), args: stateArgs});
+                }
+                else if (selected.length == 2){
+                  this.setClientState("selectCardSite", {descriptionmyturn: _("Select a site to activate"), args: stateArgs});
+                }
                 break;
             }
           }
@@ -2594,6 +2624,24 @@ function (dojo, declare) {
                 }
               }
               break;
+            case "Artifact_Waystones":
+              var sites = dojo.query(".location-wrap.small");
+              if (selected.length == 1) {
+                for (var site of sites) {
+                  if (dojo.attr(site,"data-position") != selected[0]) {
+                    site.classList.add("highlight-turn");
+                  }
+                }
+              }
+              else {
+                for (var site of sites) {
+                  var position = dojo.attr(site,"data-position");
+                  if (position == selected[0] || position == selected[1]) {
+                    site.classList.add("highlight-turn");
+                  }
+                }
+              }
+              break;
           }
           break;
         case "artDone":
@@ -2911,6 +2959,7 @@ function (dojo, declare) {
       dojo.subscribe("moveWorker", this, "notif_moveWorker");
       dojo.subscribe("guardMove", this, "notif_guardMove");
       dojo.subscribe("discoverLocation", this, "notif_discoverLocation");
+      dojo.subscribe("swapSites", this, "notif_swapSites");
       dojo.subscribe("siteReveal", this, "notif_siteReveal");
       dojo.subscribe("idolGain", this, "notif_idolGain");
       dojo.subscribe("overcomeGuard", this, "notif_overcomeGuardian");
@@ -3211,6 +3260,13 @@ function (dojo, declare) {
     notif_discoverLocation: function(notif) {
       var a = notif.args;
       this.newSite(a.locationSize, a.locationNum, a.boardPosition);
+    },
+    notif_swapSites: function(notif) {
+      var a = notif.args;
+      dojo.destroy(dojo.query(`.location-wrap[data-position=${a.firstPosition}] .location`)[0]);;
+      dojo.destroy(dojo.query(`.location-wrap[data-position=${a.secondPosition}] .location`)[0]);
+      this.newSite(a.firstSize, a.firstNum, a.firstPosition);
+      this.newSite(a.secondSize, a.secondNum, a.secondPosition);
     },
     notif_siteReveal: function(notif) {
       var a = notif.args;

@@ -365,6 +365,40 @@ class CardEffects {
         $game->upgrade($choices[0], true);
         $game->upgrade($choices[1], true);
         break;
+      case Artifact::Waystones:
+        $sites = JSON_DECODE($arg);
+        $allSites = $game->sqlWrapper->getAllSites();
+
+        $numSmall = count(array_filter($allSites, function ($site){
+          return $site["discovered"] && ($site["size"] == "small");}
+        ));
+
+        if ($numSmall == 0) {
+          throw new BgaUserException("Invalid number of sites selected");
+        }
+
+        $activate = ($numSmall == 1) ? $sites[0] : $sites[2];
+
+        if ($numSmall > 1) {
+          $from = $sites[0];
+          $to = $sites[1];
+          $siteFrom = $allSites[$from];
+          $siteTo = $allSites[$to];
+          if (!$siteFrom["discovered"] || !$game->checkSiteSize($siteFrom, ["small"]) || !$siteTo["discovered"] || !$game->checkSiteSize($siteTo, ["small"])) {
+            throw new BgaUserException(clienttranslate("The sites you are trying to swap to are not valid"));
+          }
+          if ($siteFrom["location_id"] == $siteTo["location_id"]) {
+            throw new BgaUserException(clienttranslate("You must select 2 different sites"));
+          }
+          if ($activate != $from && $activate != $to) {
+            throw new BgaUserException(clienttranslate("You must activate a site that you swap"));
+          }
+          $game->sqlWrapper->swapSitesPosition($siteFrom, $to, $siteTo, $from, ["msg" => clienttranslate('${player_name} swap to sites')]);
+        }
+
+        $siteActivate = $allSites[$activate];
+        $game->siteEffect($siteActivate["size"], $siteActivate["location_num"], true);
+        break;
     }
     if( $artifact == Artifact::War_Mask ||
         $artifact == Artifact::Treasure_Chest ||
@@ -386,7 +420,8 @@ class CardEffects {
         $artifact == Artifact::Runes_of_the_Dead ||
         $artifact == Artifact::Charmers_Flute ||
         $artifact == Artifact::Ruby_Pedestal ||
-        $artifact == Artifact::Totem_of_Trade) {
+        $artifact == Artifact::Totem_of_Trade ||
+        $artifact == Artifact::Waystones) {
       $game->artDone();
     }
     else {
