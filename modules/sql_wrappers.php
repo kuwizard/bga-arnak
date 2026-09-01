@@ -500,6 +500,25 @@ class SqlWrapper {
     );
   }
 
+  public function swapSitesPosition($firstSite, $firstToPosition, $secondSite, $seconToPosition, $notif) {
+    $firstLocationId = $firstSite["location_id"];
+    $secondLocationId = $secondSite["location_id"];
+    $this->game->DbQuery("UPDATE location SET is_at_position = $firstToPosition WHERE idlocation = $firstLocationId");
+    $this->game->DbQuery("UPDATE location SET is_at_position = $seconToPosition WHERE idlocation = $secondLocationId");
+    $this->game->notifyAllPlayers("swapSites", $notif["msg"],
+      array(
+        "player_name" => $this->game->getCurrentPlayerName(),
+        "player_id" => $this->game->getCurrentPlayerId(),
+        "firstNum" => $firstSite["location_num"],
+        "firstSize" => $firstSite["size"],
+        "firstPosition" => $firstToPosition,
+        "secondNum" => $secondSite["location_num"],
+        "secondSize" => $secondSite["size"],
+        "secondPosition" => $seconToPosition,
+      )
+    );
+  }
+
   public function setSiteOnBottomDeck($locationId, $sizeDeck) {
     $deckOrders = $this->game->getObjectListFromDb("SELECT deck_order FROM location WHERE size = '$sizeDeck' ORDER BY deck_order");
     $newOrder = (count($deckOrders) > 0) ? (end($deckOrders)["deck_order"] + 1) : 0;
