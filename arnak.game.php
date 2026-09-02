@@ -782,7 +782,8 @@ class arnak extends  Bga\GameFramework\Table
           $cardInfo == Artifact::Stone_Key ||
           $cardInfo == Artifact::Guiding_Stone ||
           $cardInfo == Artifact::Runes_of_the_Dead ||
-          $cardInfo == Artifact::Ruby_Pedestal ) {
+          $cardInfo == Artifact::Ruby_Pedestal ||
+          $cardInfo == Artifact::Untainted_Ruby) {
         $clientArgs = false;
       }
       if ($clientArgs) {

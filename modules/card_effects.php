@@ -419,6 +419,12 @@ class CardEffects {
         }
         $game->resetDiscount();
         break;
+      case Artifact::Untainted_Ruby:
+        $countFears = count($game->filterFearCards($game->sqlWrapper->getCards($this->playerId, 'play')));
+        if ($countFears == 0) {
+          $this->gainCardResource("jewel", 1);
+        }
+        break;
     }
     if( $artifact == Artifact::War_Mask ||
         $artifact == Artifact::Treasure_Chest ||
@@ -440,7 +446,8 @@ class CardEffects {
         $artifact == Artifact::Runes_of_the_Dead ||
         $artifact == Artifact::Charmers_Flute && $choice->assistant ||
         $artifact == Artifact::Ruby_Pedestal ||
-        $artifact == Artifact::Totem_of_Trade ) {
+        $artifact == Artifact::Totem_of_Trade ||
+        $artifact == Artifact::Untainted_Ruby ) {
       $game->artDone();
     }
     else {
