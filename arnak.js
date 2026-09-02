@@ -1753,6 +1753,10 @@ function (dojo, declare) {
           }
           smallSites.addClass("highlight-turn");
           break;
+        case "Artifact_Sunstone_Amulet":
+          this.setClientState("selectArt", {descriptionmyturn: _("You must select an artifact from the supply"), args: this.stateArgs.get()});
+          dojo.query(".card.supply[data-cardtype='art']").addClass("highlight-turn");
+          break;
         default:
           stateSet = false;
       }

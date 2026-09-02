@@ -723,7 +723,7 @@ class arnak extends  Bga\GameFramework\Table
       $this->gamestate->nextState("researchRemains");
     }
   }
-  function buyCard($cardId, $top = false, $mainAction = true, $force = true) {
+  function buyCard($cardId, $top = false, $mainAction = true, $force = true, $intoHandNoEffect = false) {
     $cardBought = $this->sqlWrapper->getCardFromId($cardId);
     $cardInfo = $cardBought["info"];
     if ($cardBought["position"] != 'supply') {
@@ -759,7 +759,7 @@ class arnak extends  Bga\GameFramework\Table
     else {
       $this->gainResource($resName, $player, -$amt, array("component" => "card", "arg" => $cardId));
     }
-    if ($cardInfo->type() == "art") {
+    if ($cardInfo->type() == "art" && !$intoHandNoEffect) {
       $notif = [["msg" => clienttranslate('${playerName} plays ${cardName}')]];
       $this->sqlWrapper->moveCard($cardBought, $player, 'play', $notif);
 
@@ -796,7 +796,12 @@ class arnak extends  Bga\GameFramework\Table
       }
     }
     else {
-      $this->putCardToDeck($cardId, $top, false);
+      if ($intoHandNoEffect) {
+        $this->putCardToHand($cardId);
+      }
+      else {
+        $this->putCardToDeck($cardId, $top, false);
+      }
 
       if ($mainAction) {
         $this->gamestate->nextState("main_action_done");
@@ -839,6 +844,12 @@ class arnak extends  Bga\GameFramework\Table
       array_push($notif, ["msg" => clienttranslate('${playerName} puts ${cardName} to the ${position} of their deck'), "position" => $position_notif, "top" => $top]);
     }
     $this->sqlWrapper->moveCard($card, $player, 'deck', $notif, !$top);
+  }
+  function putCardToHand($cardId) {
+    $player = $this->getCurrentPlayerId();
+    $card = $this->sqlWrapper->getCardFromId($cardId);
+    $notif = [["msg" => clienttranslate('${playerName} puts ${cardName} into their hand')]];
+    $this->sqlWrapper->moveCard($card, $player, 'hand', $notif);
   }
   function getFromExile($cardId) {
     $this->checkAction("selectExileCard");
