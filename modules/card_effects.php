@@ -399,6 +399,25 @@ class CardEffects {
         $siteActivate = $allSites[$activate];
         $game->siteEffect($siteActivate["size"], $siteActivate["location_num"], true);
         break;
+      case Artifact::Turquoise_Statue:
+      case Artifact::Albaster_Statue:
+        $args = JSON_DECODE($arg);
+        if ($artifact == Artifact::Turquoise_Statue) {
+          $game->setGameStateValue("discount-arrowhead", 1);
+        }
+        else {
+          $game->setGameStateValue("discount-tablet", 2);
+        }
+        if (isset($args->temple)) {
+          $game->getTempleTile($args->temple);
+          $game->setGameStateValue("research-statue-done", 0);
+          $game->gamestate->nextState("research_bonus");
+        }
+        else {
+          $game->research($args, false, null, true);
+        }
+        $game->resetDiscount();
+        break;
     }
     if( $artifact == Artifact::War_Mask ||
         $artifact == Artifact::Treasure_Chest ||

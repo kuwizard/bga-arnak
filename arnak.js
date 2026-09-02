@@ -1709,6 +1709,8 @@ function (dojo, declare) {
           break;
         case "Artifact_Idol_of_Ara_Anu":
         case "Artifact_Inscribed_Blade":
+        case "Artifact_Turquoise_Statue":
+        case "Artifact_Albaster_Statue":
           this.setClientState("selectResearch", {descriptionmyturn: _("You must select a research space (or a temple tile)"), args: this.stateArgs.get()});
           //dojo.query(".research-box, .temple-tile").addClass("highlight-turn");
           break;
@@ -2511,7 +2513,8 @@ function (dojo, declare) {
               elements = dojo.query(".arnak-board .assistant:is(.position-special1, .position-special2, .position-special3, .position-special4) .assistant-inner");
               break;
             case "exile":
-              this.setClientState("mayExile");
+              if (this.gamedatas.gamestate.name != "mayExile")
+                this.setClientState("mayExile");
               break;
             case "free-art":
               elements = dojo.query(".card.supply[data-cardtype='art']");
@@ -2532,6 +2535,10 @@ function (dojo, declare) {
           break;
         case "token":
           elements = dojo.query(`.research-box[data-research_id=${arg}] .research-bonus`);
+          break;
+        case "statue":
+          if (this.gamedatas.gamestate.name != "mayExile")
+            this.setClientState("mayExile");
           break;
       }
       if (elements) {

@@ -106,6 +106,7 @@ class arnak extends  Bga\GameFramework\Table
       "art-active" => 29,
       "free-item-site-id" => 33,
       "art-active-assistant-gold" => 34,
+      "research-statue-done" => 35,
 
       //  "my_second_global_variable" => 11,
       //    ...
@@ -169,6 +170,7 @@ class arnak extends  Bga\GameFramework\Table
     $this->setGameStateInitialValue('special-research-done', 0);
     $this->setGameStateInitialValue('research-token-done', 0);
     $this->setGameStateInitialValue('research-curr-type', 0);
+    $this->setGameStateInitialValue('research-statue-done', 0);
 
     $this->initStat("player", "gained-coins", 0);
     $this->initStat("player", "gained-compass", 0);
@@ -884,6 +886,11 @@ class arnak extends  Bga\GameFramework\Table
         $result["_private"]["active"]["tokens_left"] = $this->sqlWrapper->getResearchBonus($space);
       }
     }
+
+    if ($this->getGameStateValue("research-statue-done") == 0) {
+      $result["statue"] = true;
+    }
+
     return $result;
   }
   function clientDiscardCard($cardId) {
@@ -1651,6 +1658,13 @@ class arnak extends  Bga\GameFramework\Table
         $this->didResearch();
         return;
       }
+      else if($this->getGameStateValue("research-statue-done") != 1) {
+        $this->exile($cardId);
+
+        $this->setGameStateValue("research-statue-done", 1);
+        $this->didResearch();
+        return;
+      }
     }
     throw new BgaUserException("Trying to exile a card which is not possible right now");
   }
@@ -1889,7 +1903,7 @@ class arnak extends  Bga\GameFramework\Table
     $this->checkAction("research");
     $this->research($researchId);
   }
-  function research($researchId, $free = false, $forceType = null) {
+  function research($researchId, $free = false, $forceType = null, $statueEffect = false) {
     $playerId = $this->getActivePlayerId();
     $playerResearch = $this->sqlWrapper->getPlayerResearch($playerId);
     $glassOptions = $this->gameData->researchPossibilities($playerResearch["research_glass"]);
@@ -1983,6 +1997,17 @@ class arnak extends  Bga\GameFramework\Table
         $this->gainResource($stepBonus, $playerId, 1, $resArg);
         break;
     }
+
+    $this->setGameStateValue("research-statue-done", 1);
+    if ($statueEffect) {
+      if ($researchType == "glass") {
+        $this->setGameStateValue("research-statue-done", 0);
+      }
+      else {
+        $this->gainResource("card", $playerId, 1, $resArg);
+      }
+    }
+
     $this->setGameStateValue("research-token-done", 1);
     $instaUse = false;
     if (count($researchBonus) === 1) {
@@ -2102,7 +2127,7 @@ class arnak extends  Bga\GameFramework\Table
     return $this->gameData->researchBonus($step, $this->researchType() == "book");
   }
   function researchDone() {
-    return $this->getGameStateValue("special-research-done") == "1" && $this->getGameStateValue("research-token-done") == "1";
+    return $this->getGameStateValue("special-research-done") == "1" && $this->getGameStateValue("research-token-done") == "1" && $this->getGameStateValue("research-statue-done") == "1";
   }
   function clientUpgrade($type) {
     $this->checkAction("upgrade");
@@ -2423,6 +2448,7 @@ class arnak extends  Bga\GameFramework\Table
     $this->resetTravelTokens($this->getActivePlayerId());
     $this->giveExtraTime($this->getActivePlayerId());
     $this->setGameStateValue("special-research-done", 1);
+    $this->setGameStateValue("research-statue-done", 1);
     $this->setGameStateValue("research-token-done", 1);
     $ingameNum = $this->sqlWrapper->getPlayersPassedStatus()["active"];
     if ($ingameNum == 0) {
@@ -2762,6 +2788,9 @@ class arnak extends  Bga\GameFramework\Table
           }
         }
       }
+
+      //Special 'Statue' research
+      $this->setGameStateValue("research-statue-done", 1);
     }
   }
 }
