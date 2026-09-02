@@ -1757,6 +1757,9 @@ function (dojo, declare) {
           this.setClientState("selectArt", {descriptionmyturn: _("You must select an artifact from the supply"), args: this.stateArgs.get()});
           dojo.query(".card.supply[data-cardtype='art']").addClass("highlight-turn");
           break;
+        case "Artifact_Cursed_Runes":
+          this.setClientState("getFearBack", {descriptionmyturn: _("You may get a fear card back"), args: this.stateArgs.get()});
+          break;
         default:
           stateSet = false;
       }
@@ -2387,6 +2390,15 @@ function (dojo, declare) {
         lock: true
       }, this, function(result) {}, this.cancelClientstate );
     },
+    answerBoolFn(answer) {
+      return () => {
+        this.ajaxcall("/arnak/arnak/playCard.html", {
+          cardId: this.stateArgs.get().card.id,
+          arg: btoa(answer?1:0),
+          lock: true
+        }, this, function(result) {}, this.cancelClientstate );
+      };
+    },
     discountResearchArrowhead(evt) {
       this.stateArgs.set({researchDiscount: "arrowhead"});
       this.setClientState("selectResearch", {descriptionmyturn: _("You must select a research space"), args: this.stateArgs.get()});
@@ -2839,6 +2851,10 @@ function (dojo, declare) {
               this.addActionButton("button_artifact_extra_cost", compassIcon, 'guidingSkull_compass');
             else
               this.addActionButton("button_artifact_extra_cost", coinIcon, 'starChart_coin');
+            break;
+          case "getFearBack":
+            this.addActionButton("get_fear", _("Get Fear back"), this.answerBoolFn(true));
+            this.addActionButton("dont_get_fear_back", _("Do not get Fear back"), this.answerBoolFn(false));
             break;
         }
         if (this.last_server_state.name == "artWaitArgs" && !["exileForCard", "cardUpgrade"].includes(stateName)) {

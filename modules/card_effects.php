@@ -433,6 +433,17 @@ class CardEffects {
         $game->buyCard($arg, false, false, true, true);
         $game->resetDiscount();
         break;
+      case Artifact::Cursed_Runes:
+        $this->gainCardResource("tablet", 2);
+        if (intval($arg)) {
+          $fearCards = $game->filterFearCards($game->sqlWrapper->getCards($this->playerId, 'play'));
+          if (count($fearCards) == 0) {
+            throw new BgaUserException(clienttranslate("You have no fear card in your play area"));
+          }
+          $notif =[["msg" => '${playerName} gets a fear card back in their hand']];
+          $game->sqlWrapper->moveCard($fearCards[0], $this->playerId, 'hand', $notif);
+        }
+        break;
     }
     if( $artifact == Artifact::War_Mask ||
         $artifact == Artifact::Treasure_Chest ||
@@ -457,7 +468,8 @@ class CardEffects {
         $artifact == Artifact::Totem_of_Trade ||
         $artifact == Artifact::Waystones ||
         $artifact == Artifact::Untainted_Ruby ||
-        $artifact == Artifact::Sunstone_Amulet ) {
+        $artifact == Artifact::Sunstone_Amulet ||
+        $artifact == Artifact::Cursed_Runes ) {
       $game->artDone();
     }
     else {
