@@ -120,7 +120,7 @@ class action_arnak extends APP_GameAction
   public function buyCard() {
     self::setAjaxMode(); 
     $cardId = self::getArg( "cardId", AT_posint, true );
-    $this->game->buyCard($cardId, false, true, false);
+    $this->game->buyCard($cardId, false, true, false, false);
     self::ajaxResponse();
   }
   public function cancelBuy() {
