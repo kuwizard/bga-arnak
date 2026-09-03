@@ -1760,6 +1760,9 @@ function (dojo, declare) {
         case "Artifact_Cursed_Runes":
           this.setClientState("getFearBack", {descriptionmyturn: _("You may get a fear card back"), args: this.stateArgs.get()});
           break;
+        case "Artifact_Guardians_Maw":
+          this.setClientState("discardBoon", {descriptionmyturn: _("You must discard a guardian boon"), args: this.stateArgs.get()});
+          break;
         default:
           stateSet = false;
       }
@@ -2134,6 +2137,15 @@ function (dojo, declare) {
     },
     boonEffect: function(evt) {
       var num = +evt.target.dataset.num;
+      if (this.gamedatas.gamestate.name == "discardBoon") {
+        this.ajaxcall("/arnak/arnak/playCard.html", {
+          cardId: this.stateArgs.get().card.id,
+          arg: btoa(num),
+          lock: true
+        }, this, function(result) {});
+        return;
+      }
+
       this.stateArgs.set({selectedGuard: num});
       var boonEffect = Object.keys(this.material.guardians[num].boon)[0];
       switch(boonEffect) {

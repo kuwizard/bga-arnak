@@ -444,6 +444,10 @@ class CardEffects {
           $game->sqlWrapper->moveCard($fearCards[0], $this->playerId, 'hand', $notif);
         }
         break;
+      case Artifact::Guardians_Maw:
+        $game->consumeGuard(intval($arg), $this->playerId);
+        $this->gainCardResource("arrowhead", 2);
+        break;
     }
     if( $artifact == Artifact::War_Mask ||
         $artifact == Artifact::Treasure_Chest ||
@@ -469,7 +473,8 @@ class CardEffects {
         $artifact == Artifact::Waystones ||
         $artifact == Artifact::Untainted_Ruby ||
         $artifact == Artifact::Sunstone_Amulet ||
-        $artifact == Artifact::Cursed_Runes ) {
+        $artifact == Artifact::Cursed_Runes ||
+        $artifact == Artifact::Guardians_Maw) {
       $game->artDone();
     }
     else {

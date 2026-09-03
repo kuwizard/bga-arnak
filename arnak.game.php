@@ -1763,6 +1763,13 @@ class arnak extends  Bga\GameFramework\Table
     }
   }
 
+  function consumeGuard($guardNum, $playerId) {
+    if (!in_array($guardNum, $this->sqlWrapper->getBoons($playerId, true))) {
+      throw new BgaUserException(clienttranslate("That is not your guardian boon"));
+    }
+    $this->sqlWrapper->setGuardianBoonUsed($guardNum, true, ["msg" => clienttranslate('${player_name} discards his guardian boon')]);
+  }
+
   function useAssistant($assNum, $assArg = "") {
     $assistant = $this->sqlWrapper->getAssistantFromNum($assNum);
     $playerId = $this->getActivePlayerId();
