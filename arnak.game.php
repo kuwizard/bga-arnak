@@ -789,7 +789,8 @@ class arnak extends  Bga\GameFramework\Table
           $cardInfo == Artifact::Runes_of_the_Dead ||
           $cardInfo == Artifact::Ruby_Pedestal ||
           $cardInfo == Artifact::Untainted_Ruby ||
-          $cardInfo == Artifact::Obsedian_Feathers ) {
+          $cardInfo == Artifact::Obsedian_Feathers ||
+          $cardInfo == Artifact::Twinfaced_Oracle) {
         $clientArgs = false;
       }
       if ($clientArgs) {

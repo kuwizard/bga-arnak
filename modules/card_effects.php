@@ -462,6 +462,10 @@ class CardEffects {
         $notif = ["msg" => clienttranslate('${player_name} puts an arrowhead on his book')];
         $game->sqlWrapper->setFeathers($this->playerId, $feathers + 1, $notif);
         break;
+      case Artifact::Twinfaced_Oracle:
+        $game->drawCard($this->playerId, false);
+        $game->drawCard($this->playerId, true);
+        break;
     }
     if( $artifact == Artifact::War_Mask ||
         $artifact == Artifact::Treasure_Chest ||
@@ -491,7 +495,8 @@ class CardEffects {
         $artifact == Artifact::Guardians_Maw ||
         $artifact == Artifact::Sistrum ||
         $artifact == Artifact::Runechime ||
-        $artifact == Artifact::Obsedian_Feathers ) {
+        $artifact == Artifact::Obsedian_Feathers ||
+        $artifact == Artifact::Twinfaced_Oracle) {
       $game->artDone();
     }
     else {
