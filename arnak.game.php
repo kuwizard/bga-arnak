@@ -790,8 +790,10 @@ class arnak extends  Bga\GameFramework\Table
           $cardInfo == Artifact::Ruby_Pedestal ||
           $cardInfo == Artifact::Untainted_Ruby ||
           $cardInfo == Artifact::Obsedian_Feathers ||
-          $cardInfo == Artifact::Twinfaced_Oracle ||
-          $cardInfo == Artifact::Ritual_Incense ) {
+          $cardInfo == Artifact::Twinfaced_Oracle || 
+          $cardInfo == Artifact::Ritual_Incense ||
+          $cardInfo == Artifact::Stones_of_Mourning ||
+          $cardInfo == Artifact::Coins_of_Mourning ) {
         $clientArgs = false;
       }
       if ($clientArgs) {
