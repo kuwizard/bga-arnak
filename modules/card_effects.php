@@ -448,6 +448,14 @@ class CardEffects {
         $game->consumeGuard(intval($arg), $this->playerId);
         $this->gainCardResource("arrowhead", 2);
         break;
+      case Artifact::Sistrum:
+        $game->gainGuardBack(intval($arg), $this->playerId);
+        $this->gainCardResource("arrowhead", 1);
+        break;
+      case Artifact::Runechime:
+        $game->gainGuardBack(intval($arg), $this->playerId);
+        $this->gainCardResource("tablet", 1);
+        break;
     }
     if( $artifact == Artifact::War_Mask ||
         $artifact == Artifact::Treasure_Chest ||
@@ -474,7 +482,9 @@ class CardEffects {
         $artifact == Artifact::Untainted_Ruby ||
         $artifact == Artifact::Sunstone_Amulet ||
         $artifact == Artifact::Cursed_Runes ||
-        $artifact == Artifact::Guardians_Maw) {
+        $artifact == Artifact::Guardians_Maw ||
+        $artifact == Artifact::Sistrum ||
+        $artifact == Artifact::Runechime ) {
       $game->artDone();
     }
     else {

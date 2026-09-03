@@ -1050,7 +1050,7 @@ function (dojo, declare) {
       
       var left = rightBorder;
       var count = 0;
-      var usedBoonsDisplayed = this.boonsBeingShown[playerId] !== undefined;
+      var usedBoonsDisplayed = this.boonsBeingShown[playerId] !== undefined || this.gamedatas.gamestate.name == "getBoonBack";
       var placeGuard = (guardNum, available) => {
         var boonDiv = dojo.query(".boon-wrap.boon-" + guardNum)[0];
 
@@ -1763,6 +1763,10 @@ function (dojo, declare) {
         case "Artifact_Guardians_Maw":
           this.setClientState("discardBoon", {descriptionmyturn: _("You must discard a guardian boon"), args: this.stateArgs.get()});
           break;
+        case "Artifact_Sistrum":
+        case "Artifact_Runechime":
+          this.setClientState("getBoonBack", {descriptionmyturn: _("You may get back a guardian boon"), args: this.stateArgs.get()});
+          break;
         default:
           stateSet = false;
       }
@@ -2137,7 +2141,7 @@ function (dojo, declare) {
     },
     boonEffect: function(evt) {
       var num = +evt.target.dataset.num;
-      if (this.gamedatas.gamestate.name == "discardBoon") {
+      if (this.gamedatas.gamestate.name == "discardBoon" || this.gamedatas.gamestate.name == "getBoonBack") {
         this.ajaxcall("/arnak/arnak/playCard.html", {
           cardId: this.stateArgs.get().card.id,
           arg: btoa(num),
@@ -2723,6 +2727,12 @@ function (dojo, declare) {
         case "artActivateAss":
           dojo.query(".arnak-board .assistant:not(.position-special1)").addClass("highlight-turn");
           break;
+        case "getBoonBack":
+          if(this.isCurrentPlayerActive()) {
+            this.boonsBeingShown[this.player_id] = clearTimeout(this.boonsBeingShown);
+            this.updatePlayerGuards(this.player_id);
+          }
+          break;
       }
     },
     onLeavingState: function( stateName )
@@ -2749,6 +2759,11 @@ function (dojo, declare) {
           break;
         case "artSelectDiscard":
           dojo.destroy(dojo.query(".discarded-cards")[0]);
+          break;
+        case "getBoonBack":
+          setTimeout(() => {
+            this.updatePlayerGuards(this.player_id);
+          }, 0);
           break;
         case 'dummmy':
           break;
@@ -3352,14 +3367,16 @@ function (dojo, declare) {
     },
     notif_useGuard: function(notif) {
       var a = notif.args;
-      var guards = this.gamedatas.players[a.player_id].boons.available;
-      for (var i in guards) {
-        if (guards[i] == a.guardNum) {
-          guards.splice(i, 1);
+      var boons = this.gamedatas.players[a.player_id].boons;
+      var fromBoons = a.used ? boons.available : boons.used;
+      var toBoons = a.used ? boons.used : boons.available;
+      for (var i in fromBoons) {
+        if (fromBoons[i] == a.guardNum) {
+          fromBoons.splice(i, 1);
           break;
         }
       }
-      this.gamedatas.players[a.player_id].boons.used.push(a.guardNum);
+      toBoons.push(a.guardNum);
       this.updatePlayerGuards(a.player_id);
       this.restoreServerGameState();
     },
