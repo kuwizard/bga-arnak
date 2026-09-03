@@ -476,6 +476,37 @@ class CardEffects {
         }
         $game->gamestate->nextstate("activateAss");
         break;
+      case Artifact::Stones_of_Mourning:
+      case Artifact::Coins_of_Mourning:
+      case Artifact::Beads_of_Mourning:
+        $notifs =[["msg" => clienttranslate('${player_name} gains a fear in their hand')]];
+        $game->sqlWrapper->createCards([Basic::Fear], $this->playerId, 'hand', $notifs);
+        $handFearCards = count($game->filterFearCards($game->sqlWrapper->getCards($this->playerId, 'hand')));
+        $playFearCards = count($game->filterFearCards($game->sqlWrapper->getCards($this->playerId, 'play')));
+        $game->notifyAllPlayers("playerFearsRevealed", clienttranslate('${player_name} has ${hand} fear cards in their hand, and ${play} fear cards in their play area'),
+          array(
+            "player_name" => $game->getActivePlayerName(),
+            "hand" => $handFearCards,
+            "play" => $playFearCards
+          )
+        );
+        $amt = min(3, $handFearCards + $playFearCards);
+        if ($artifact == Artifact::Stones_of_Mourning) {
+          $this->gainCardResource("tablet", $amt);
+        }
+        if ($artifact == Artifact::Coins_of_Mourning) {
+          $this->gainCardResource("coins", $amt);
+        }
+        if ($artifact == Artifact::Beads_of_Mourning) {
+          $choices = JSON_DECODE($arg);
+          if (count($choices) != $amt) {
+            throw new BgaUserException("Invalid upgrade count");
+          }
+          foreach ($choices as $choice) {
+            $game->upgrade($choice, true);
+          }
+        }
+        break;
     }
     if( $artifact == Artifact::War_Mask ||
         $artifact == Artifact::Treasure_Chest ||
@@ -506,7 +537,10 @@ class CardEffects {
         $artifact == Artifact::Sistrum ||
         $artifact == Artifact::Runechime ||
         $artifact == Artifact::Obsedian_Feathers ||
-        $artifact == Artifact::Twinfaced_Oracle) {
+        $artifact == Artifact::Twinfaced_Oracle ||
+        $artifact == Artifact::Stones_of_Mourning ||
+        $artifact == Artifact::Coins_of_Mourning ||
+        $artifact == Artifact::Beads_of_Mourning ) {
       $game->artDone();
     }
     else {
