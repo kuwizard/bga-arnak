@@ -1770,6 +1770,11 @@ class arnak extends  Bga\GameFramework\Table
     }
   }
 
+  function consumeGuard($guardNum, $playerId) {
+    $this->checkBoon($guardNum, $playerId, true);
+    $this->sqlWrapper->setGuardianBoonUsed($guardNum, ["msg" => clienttranslate('${player_name} discards his guardian boon')]);
+  }
+
   function useAssistant($assNum, $assArg = "") {
     $assistant = $this->sqlWrapper->getAssistantFromNum($assNum);
     $playerId = $this->getActivePlayerId();

@@ -1760,6 +1760,9 @@ function (dojo, declare) {
         case "Artifact_Cursed_Runes":
           this.setClientState("getFearBack", {descriptionmyturn: _("You may get a fear card back"), args: this.stateArgs.get()});
           break;
+        case "Artifact_Guardians_Maw":
+          this.setClientState("discardBoon", {descriptionmyturn: _("You must discard a guardian boon"), args: this.stateArgs.get()});
+          break;
         default:
           stateSet = false;
       }
@@ -2134,6 +2137,15 @@ function (dojo, declare) {
     },
     boonEffect: function(evt) {
       var num = +evt.target.dataset.num;
+      if (this.gamedatas.gamestate.name == "discardBoon") {
+        this.ajaxcall("/arnak/arnak/playCard.html", {
+          cardId: this.stateArgs.get().card.id,
+          arg: btoa(JSON.stringify({use: true, num: num})),
+          lock: true
+        }, this, function(result) {});
+        return;
+      }
+
       this.stateArgs.set({selectedGuard: num});
       var boonEffect = Object.keys(this.material.guardians[num].boon)[0];
       switch(boonEffect) {
@@ -2397,6 +2409,15 @@ function (dojo, declare) {
           arg: btoa(answer?1:0),
           lock: true
         }, this, function(result) {}, this.cancelClientstate );
+      };
+    },
+    noBoonFn() {
+      return () => {
+        this.ajaxcall("/arnak/arnak/playCard.html", {
+          cardId: this.stateArgs.get().card.id,
+          arg: btoa(JSON.stringify({use: false})),
+          lock: true
+        }, this, function(result) {});
       };
     },
     discountResearchArrowhead(evt) {
@@ -2855,6 +2876,9 @@ function (dojo, declare) {
           case "getFearBack":
             this.addActionButton("get_fear", _("Get Fear back"), this.answerBoolFn(true));
             this.addActionButton("dont_get_fear_back", _("Do not get Fear back"), this.answerBoolFn(false));
+            break;
+          case "discardBoon":
+            this.addActionButton("dont_dicard_boon", _("Do not discard Boon"), this.noBoonFn());
             break;
         }
         if (this.last_server_state.name == "artWaitArgs" && !["exileForCard", "cardUpgrade"].includes(stateName)) {

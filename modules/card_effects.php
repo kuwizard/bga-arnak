@@ -445,6 +445,14 @@ class CardEffects {
           $game->sqlWrapper->moveCard($fearCards[0], $this->playerId, 'hand', $notif);
         }
         break;
+      case Artifact::Guardians_Maw:
+        $args = JSON_DECODE($arg);
+        $this->game->dump("ARGS0",$args);
+        if ($args->use) {
+          $game->consumeGuard($args->num, $this->playerId);
+          $this->gainCardResource("arrowhead", 2);
+        }
+        break;
     }
     if( $artifact == Artifact::War_Mask ||
         $artifact == Artifact::Treasure_Chest ||
@@ -469,7 +477,8 @@ class CardEffects {
         $artifact == Artifact::Totem_of_Trade ||
         $artifact == Artifact::Untainted_Ruby ||
         $artifact == Artifact::Sunstone_Amulet ||
-        $artifact == Artifact::Cursed_Runes ) {
+        $artifact == Artifact::Cursed_Runes ||
+        $artifact == Artifact::Guardians_Maw) {
       $game->artDone();
     }
     else {
