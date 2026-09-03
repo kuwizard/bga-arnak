@@ -1196,7 +1196,7 @@ class arnak extends  Bga\GameFramework\Table
         $this->sqlWrapper->changeAssistantUsed($pay["object"], true, clienttranslate('${player_name} uses his assistant for travel icons'));
         break;
       case "guardian":
-        $this->sqlWrapper->setGuardianBoonUsed($pay["object"], ["msg" => clienttranslate('${player_name} uses his guardian for travel symbol')]);
+        $this->sqlWrapper->setGuardianBoonUsed($pay["object"], true, ["msg" => clienttranslate('${player_name} uses his guardian for travel symbol')]);
         break;
       case "playedTokens":
         $this->gainResource($pay["object"], $playerId, -1);
@@ -1753,7 +1753,7 @@ class arnak extends  Bga\GameFramework\Table
     $playerId = $this->getCurrentPlayerId();
     $this->checkBoon($guardNum, $playerId, true);
 
-    $this->sqlWrapper->setGuardianBoonUsed($guardNum, ["msg" => clienttranslate('${player_name} uses his guardian boon')]);
+    $this->sqlWrapper->setGuardianBoonUsed($guardNum, true, ["msg" => clienttranslate('${player_name} uses his guardian boon')]);
 
     $boon = $this->gameData->guardianBoon($guardNum);
     if (isset($boon["card"])) {
@@ -1772,7 +1772,12 @@ class arnak extends  Bga\GameFramework\Table
 
   function consumeGuard($guardNum, $playerId) {
     $this->checkBoon($guardNum, $playerId, true);
-    $this->sqlWrapper->setGuardianBoonUsed($guardNum, ["msg" => clienttranslate('${player_name} discards his guardian boon')]);
+    $this->sqlWrapper->setGuardianBoonUsed($guardNum, true, ["msg" => clienttranslate('${player_name} discards his guardian boon')]);
+  }
+
+  function gainGuardBack($guardNum, $playerId) {
+    $this->checkBoon($guardNum, $playerId, false);
+    $this->sqlWrapper->setGuardianBoonUsed($guardNum, false, ["msg" => clienttranslate('${player_name} get his guardian boon back')]);
   }
 
   function useAssistant($assNum, $assArg = "") {

@@ -447,10 +447,23 @@ class CardEffects {
         break;
       case Artifact::Guardians_Maw:
         $args = JSON_DECODE($arg);
-        $this->game->dump("ARGS0",$args);
         if ($args->use) {
           $game->consumeGuard($args->num, $this->playerId);
           $this->gainCardResource("arrowhead", 2);
+        }
+        break;
+      case Artifact::Sistrum:
+        $args = JSON_DECODE($arg);
+        $this->gainCardResource("arrowhead", 1);
+        if ($args->use) {
+          $game->gainGuardBack($args->num, $this->playerId);
+        }
+        break;
+      case Artifact::Runechime:
+        $args = JSON_DECODE($arg);
+        $this->gainCardResource("tablet", 1);
+        if ($args->use) {
+          $game->gainGuardBack($args->num, $this->playerId);
         }
         break;
     }
@@ -478,7 +491,9 @@ class CardEffects {
         $artifact == Artifact::Untainted_Ruby ||
         $artifact == Artifact::Sunstone_Amulet ||
         $artifact == Artifact::Cursed_Runes ||
-        $artifact == Artifact::Guardians_Maw) {
+        $artifact == Artifact::Guardians_Maw ||
+        $artifact == Artifact::Sistrum ||
+        $artifact == Artifact::Runechime ) {
       $game->artDone();
     }
     else {
