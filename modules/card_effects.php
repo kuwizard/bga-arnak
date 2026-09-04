@@ -873,6 +873,9 @@ class CardEffects {
         $this->gainCardResource(PLANE, 1);
         $this->gainCardResource("compass", 1);
         break;
+      case Item::Digging_Knife:
+        $this->gainCardResource("arrowhead", 1);
+        break;
       default:
         throw new BgaUserException("cannot use item ".$item->value());
     }
