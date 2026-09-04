@@ -1679,6 +1679,7 @@ function (dojo, declare) {
           this.setClientState("selectCardAmt", {descriptionmyturn: _("You must select how many cards to draw"), args: this.stateArgs.get()});
           break;
         case "Artifact_Monkey_Medallion":
+        case "Artifact_Ominous_Medaillon":
           this.setClientState("selectItem", {descriptionmyturn: _("You must select an item from the supply"), args: this.stateArgs.get()});
           dojo.query(".card.supply[data-cardtype='item']").addClass("highlight-turn");
           break;
@@ -1688,6 +1689,7 @@ function (dojo, declare) {
           this.highlightRelocateFrom();
           break;
         case "Artifact_War_Club":
+        case "Artifact_Ominous_Warpaint":
           this.stateArgs.selectedSites(1);
           this.setClientState("selectCardSite", {descriptionmyturn: _("You must select a site"), args: this.stateArgs.get()});
           for (var candidate of dojo.query(".guardian-wrap")) {
@@ -1717,6 +1719,7 @@ function (dojo, declare) {
         case "Artifact_Traders_Coins":
         case "Artifact_Totem_of_Trade":
         case "Artifact_Beads_of_Mourning":
+        case "Artifact_Ominous_Chalice":
           var upgradesNeeded = 1;
           if (cardInfo.varname == "Artifact_Totem_of_Trade")
             upgradesNeeded = 2;
