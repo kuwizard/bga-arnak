@@ -532,6 +532,26 @@ class CardEffects {
         $this->gainCardResource(PLANE, 2);
         $game->sqlWrapper->setExtraAction();
         break;
+      case Artifact::Ominous_Chalice:
+        $choices = JSON_DECODE($arg);
+        $this->gainCardResource("coins", 1);
+        $game->upgrade($choices[0], true);
+        break;
+      case Artifact::Ominous_Medaillon:
+        $args = JSON_DECODE($arg, true);
+        $payment = isset($args["payment"]) ? $args["payment"] : [];
+        $game->setGameStateValue("discount-coins", 9999);
+        $card = $game->sqlWrapper->getCardFromId($args["cardId"]);
+        if ($card["position"] != "supply" || $card["info"]->type() != "item") {
+          throw new BgaUserException(clienttranslate("You must select an item from the supply"));
+        }
+        $game->buyCard($args["cardId"], $payment, false, false, ["type" => "card", "id" => $this->activeCard], false);
+        $game->resetDiscount();
+        break;
+      case Artifact::Ominous_Warpaint:
+        $sites = JSON_DECODE($arg);
+        $game->freeOvercome($sites[0]);
+        break;
     }
     if( $artifact == Artifact::War_Mask ||
         $artifact == Artifact::Treasure_Chest ||
@@ -571,7 +591,10 @@ class CardEffects {
         $artifact == Artifact::Grand_Tribute_Altar ||
         $artifact == Artifact::Footprints_of_Artan ||
         $artifact == Artifact::Fins_of_Telkal ||
-        $artifact == Artifact::Wings_of_AraAnu ) {
+        $artifact == Artifact::Wings_of_AraAnu ||
+        $artifact == Artifact::Ominous_Chalice ||
+        $artifact == Artifact::Ominous_Medaillon ||
+        $artifact == Artifact::Ominous_Warpaint ) {
       $game->artDone();
     }
     else {

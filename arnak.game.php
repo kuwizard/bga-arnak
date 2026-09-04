@@ -1763,6 +1763,12 @@ class arnak extends  Bga\GameFramework\Table
       $notif = [["msg" => clienttranslate('${playerName} exiles ${cardName}')]];
       $this->sqlWrapper->moveCard($card, null, 'discard', $notif);
       $this->incStat(1, "exiled", $this->getActivePlayerId());
+      $cardSpecial = $this->gameData->cardSpecial($card["info"]);
+      if (!is_null($cardSpecial) && isset($cardSpecial["exiling"])) {
+        foreach ($cardSpecial["exiling"] as $res => $amt) {
+          $this->gainResource($res, $this->getActivePlayerId(), $amt);
+        }
+      }
     }
 
     switch($this->gamestate->getCurrentMainState()->name) {
@@ -2658,9 +2664,11 @@ class arnak extends  Bga\GameFramework\Table
       $player = $this->getActivePlayerId();
     }
     if ($resName === "fear") {
-      $notifs =[["msg" => clienttranslate('${player_name} gains a fear')]];
-      $this->sqlWrapper->createCards([Basic::Fear], $player, 'play', $notifs);
-      $this->incStat(1, "gained-fear", $player);
+      for ($i = 0; $i < $amt; $i++) {
+        $notifs =[["msg" => clienttranslate('${player_name} gains a fear')]];
+        $this->sqlWrapper->createCards([Basic::Fear], $player, 'play', $notifs);
+        $this->incStat(1, "gained-fear", $player);
+      }
       return;
     }
     if ($resName === "card") {
