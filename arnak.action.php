@@ -120,7 +120,8 @@ class action_arnak extends APP_GameAction
   public function buyCard() {
     self::setAjaxMode(); 
     $cardId = self::getArg( "cardId", AT_posint, true );
-    $this->game->buyCard($cardId, false, true, false, false);
+    $payment = json_decode(base64_decode(self::getArg("payment", AT_base64, true)), true);
+    $this->game->buyCard($cardId, $payment, false, true, NULL, false);
     self::ajaxResponse();
   }
   public function cancelBuy() {
@@ -162,7 +163,8 @@ class action_arnak extends APP_GameAction
     self::setAjaxMode();
     $assNum = self::getArg("assNum", AT_alphanum, true);
     $arg = self::getArg("assArg", AT_base64);
-    $this->game->useAssistant($assNum, $arg);
+    $payment = json_decode(base64_decode(self::getArg("payment", AT_base64, true)), true);
+    $this->game->useAssistant($assNum, $arg, $payment);
     self::ajaxResponse();
   }
   public function useGuard() {
