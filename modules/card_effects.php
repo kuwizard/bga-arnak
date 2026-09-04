@@ -852,6 +852,18 @@ class CardEffects {
         $this->gainCardResource("coins", 1);
         $this->gainCardResource("compass", 2 - $game->freeWorkerAmt($this->playerId)); 
         break;
+      case Item::Motorboat:
+        $this->gainCardResource(SHIP, 1);
+        $this->gainCardResource("compass", 1);
+        break;
+      case Item::Buggy:
+        $this->gainCardResource(CAR, 1);
+        $this->gainCardResource("compass", 1);
+        break;
+      case Item::Glider:
+        $this->gainCardResource(PLANE, 1);
+        $this->gainCardResource("compass", 1);
+        break;
       default:
         throw new BgaUserException("cannot use item ".$item->value());
     }
