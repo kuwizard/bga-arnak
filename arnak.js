@@ -1433,6 +1433,7 @@ function (dojo, declare) {
           this.ajaxcall("/arnak/arnak/useAssistant.html", {
             assArg: btoa(cardId),
             assNum: stateArgs.assistantNum,
+            payment: btoa(JSON.stringify({})),
             lock: true
           }, this, function(result) {});
           break;
@@ -1867,6 +1868,7 @@ function (dojo, declare) {
             this.ajaxcall("/arnak/arnak/useAssistant.html", {
               assNum: params.id,
               assArg: btoa(JSON.stringify(travelSelected.get())),
+              payment: btoa(JSON.stringify({})),
               lock: true
             }, this, function(result) {});
             break;
@@ -1914,7 +1916,7 @@ function (dojo, declare) {
       switch(this.gamedatas.gamestate.name) {
         case "selectArt": case "selectItem":
           this.ajaxcall("/arnak/arnak/playCard.html", {
-            arg: btoa(cardDiv.dataset.cardid),
+            arg: btoa(JSON.stringify({cardId: cardDiv.dataset.cardid})),
             cardId: stateArgs.card.id,
             lock: true
           }, this, function(result) {});
@@ -1923,12 +1925,14 @@ function (dojo, declare) {
           this.ajaxcall("/arnak/arnak/useAssistant.html", {
             assNum: stateArgs.assistantNum,
             assArg: btoa(cardDiv.dataset.cardid),
+            payment: btoa(JSON.stringify({})),
             lock: true
           }, this, function(result) {});
           break;
         default:
           this.ajaxcall("/arnak/arnak/buyCard.html", {
             cardId: cardDiv.dataset.cardid,
+            payment: btoa(JSON.stringify({})),
             lock: true
           }, this, function(result) {});
       }
@@ -2168,6 +2172,7 @@ function (dojo, declare) {
         this.ajaxcall("/arnak/arnak/useAssistant.html", {
           assNum: num,
           arg: "",
+          payment: btoa(JSON.stringify({})),
           lock: true
         }, this, function(result) {});
       }
@@ -2257,6 +2262,7 @@ function (dojo, declare) {
           this.ajaxcall("/arnak/arnak/useAssistant.html", {
             assArg: btoa("cancel"),
             assNum: stateArgs.assistantNum,
+            payment: btoa(JSON.stringify({})),
             lock: true
           }, this, function(result) {});
           break;
@@ -2302,6 +2308,7 @@ function (dojo, declare) {
           this.ajaxcall("/arnak/arnak/useAssistant.html", {
             assNum: stateArgs.assistantNum,
             assArg: btoa(type),
+            payment: btoa(JSON.stringify({})),
             lock: true
           }, this, function(result) {});
           break;
@@ -2449,6 +2456,32 @@ function (dojo, declare) {
         }, this, function(result) {}, this.cancelClientstate );
       };
     },
+    payMixed(cardId, coins, compass, activation) {
+      return () => {
+        if (activation.type == "player") {
+          this.ajaxcall("/arnak/arnak/buyCard.html", {
+            cardId: cardId,
+            payment: btoa(JSON.stringify({coins: coins, compass: compass})),
+            lock: true
+          }, this, function(result) {}, this.cancelClientstate );
+        }
+        else if (activation.type == "card") {
+          this.ajaxcall("/arnak/arnak/playCard.html", {
+            cardId: activation.id,
+            arg: btoa(JSON.stringify({cardId: cardId, payment: {coins: coins, compass: compass}})),
+            lock: true
+          }, this, function(result) {}, this.cancelClientstate );
+        }
+        else if (activation.type == "assistant") {
+          this.ajaxcall("/arnak/arnak/useAssistant.html", {
+            assArg: btoa(cardId),
+            assNum: activation.id,
+            payment: btoa(JSON.stringify({coins: coins, compass: compass})),
+            lock: true
+          }, this, function(result) {});
+        }
+      };
+    },
     discountResearchArrowhead(evt) {
       this.stateArgs.set({researchDiscount: "arrowhead"});
       this.setClientState("selectResearch", {descriptionmyturn: _("You must select a research space"), args: this.stateArgs.get()});
@@ -2461,6 +2494,7 @@ function (dojo, declare) {
       this.ajaxcall("/arnak/arnak/useAssistant.html", {
         assNum: this.stateArgs.get().assistantNum,
         assArg: btoa(type),
+        payment: btoa(JSON.stringify({})),
         lock: true
       }, this, function(result) {});
     },
@@ -2637,6 +2671,10 @@ function (dojo, declare) {
                 dojo.place("<div class='arrow'>➞</div>", travelCostsDiv);
               for (var i = 0; i < parsed.travel.requiered.length; ++i)
                 dojo.place(dojo.create("div", {class: "travel-icon icon " + parsed.travel.requiered[i]}), travelCostsDiv);
+            }
+            else if (state == "mixedCost")  {
+              this.stateArgs.set({mixedCost: parsed.mixedCost});
+              this.setClientState("mixedPayment", {descriptionmyturn: _("Choose how to pay"), args: this.stateArgs.get()});
             }
             else {
               this.__proto__.__proto__.showMessage.call(this, msg, type);
@@ -2921,6 +2959,15 @@ function (dojo, declare) {
             this.addActionButton("exile_card", _("Exile Card"), this.answerBoolFn(true));
             this.addActionButton("dont_exile_card", _("Do not Exile Card"), this.answerBoolFn(false));
           break;
+          case "mixedPayment":
+            var mixedCost = args.mixedCost;
+            for (var compassPart = 0; compassPart < (mixedCost.cost + 1); compassPart++) {
+              var icons = "";
+              for (var icon = 0; icon < mixedCost.cost; icon++)
+                icons += (icon < (mixedCost.cost - compassPart)) ? coinIcon : compassIcon;
+              this.addActionButton("mixed_cost_" + compassPart, icons, this.payMixed(mixedCost.cardId, mixedCost.cost - compassPart, compassPart, mixedCost.activation));
+            }
+            break;
         }
         if (this.last_server_state.name == "artWaitArgs" && !["exileForCard", "cardUpgrade"].includes(stateName)) {
           this.addActionButton("button_skip_art", _("Skip artifact effect"), "skipArt", null, false, "red");

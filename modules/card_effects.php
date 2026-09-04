@@ -74,12 +74,14 @@ class CardEffects {
         $this->gainCardResource("jewel", 1);
         break;
       case Artifact::Monkey_Medallion:
+        $args = JSON_DECODE($arg, true);
+        $payment = isset($args["payment"]) ? $args["payment"] : [];
         $game->setGameStateValue("discount-coins", 9999);
-        $card = $this->game->sqlWrapper->getCardFromId($arg);
+        $card = $game->sqlWrapper->getCardFromId($args["cardId"]);
         if ($card["position"] != "supply" || $card["info"]->type() != "item") {
           throw new BgaUserException(clienttranslate("You must select an item from the supply"));
         }
-        $game->buyCard($arg, true, false, true, false);
+        $game->buyCard($args["cardId"], $payment, true, false, ["type" => "card", "id" => $this->activeCard], false);
         $game->resetDiscount();
         break;
       case Artifact::Idol_of_AraAnu:
@@ -425,12 +427,14 @@ class CardEffects {
         }
         break;
       case Artifact::Sunstone_Amulet:
+        $args = JSON_DECODE($arg, true);
+        $payment = isset($args["payment"]) ? $args["payment"] : [];
         $game->setGameStateValue("discount-compass", 3);
-        $card = $game->sqlWrapper->getCardFromId($arg);
+        $card = $game->sqlWrapper->getCardFromId($args["cardId"]);
         if ($card["position"] != "supply" || $card["info"]->type() != "art") {
           throw new BgaUserException(clienttranslate("You must select an artifact from the supply"));
         }
-        $game->buyCard($arg, false, false, true, true);
+        $game->buyCard($args["cardId"], $payment, false, false, ["type" => "card", "id" => $this->activeCard], true);
         $game->resetDiscount();
         break;
       case Artifact::Cursed_Runes:
@@ -507,6 +511,15 @@ class CardEffects {
           }
         }
         break;
+      case Artifact::Lesser_Tribute_Altar:
+        $game->drawCard($this->playerId, true);
+        break;
+      case Artifact::Greater_Tribute_Altar:
+        $this->gainCardResource("arrowhead", 1);
+        break;
+      case Artifact::Grand_Tribute_Altar:
+        $this->gainCardResource("jewel", 1);
+        break;
     }
     if( $artifact == Artifact::War_Mask ||
         $artifact == Artifact::Treasure_Chest ||
@@ -540,7 +553,10 @@ class CardEffects {
         $artifact == Artifact::Twinfaced_Oracle ||
         $artifact == Artifact::Stones_of_Mourning ||
         $artifact == Artifact::Coins_of_Mourning ||
-        $artifact == Artifact::Beads_of_Mourning ) {
+        $artifact == Artifact::Beads_of_Mourning ||
+        $artifact == Artifact::Lesser_Tribute_Altar ||
+        $artifact == Artifact::Greater_Tribute_Altar ||
+        $artifact == Artifact::Grand_Tribute_Altar ) {
       $game->artDone();
     }
     else {
@@ -684,23 +700,27 @@ class CardEffects {
         $this->gainCardResource("tablet", 2);
         break;
       case Item::Whip:
+        $args = JSON_DECODE($arg, true);
+        $payment = isset($args["payment"]) ? $args["payment"] : [];
         $game->setGameStateValue("discount-compass", 4);
-        $card = $this->game->sqlWrapper->getCardFromId($arg);
+        $card = $game->sqlWrapper->getCardFromId($args["cardId"]);
         if ($card["position"] != "supply" || $card["info"]->type() != "art") {
           throw new BgaUserException(clienttranslate("You must select an artifact from the supply"));
         }
-        $game->buyCard($arg, false, false, true, false);
+        $game->buyCard($args["cardId"], $payment, false, false, ["type" => "card", "id" => $this->activeCard], false);
         break;
       case Item::Rough_Map:
         $this->gainCardResource("compass", 3);
         break;
       case Item::Airdrop:
+        $args = JSON_DECODE($arg, true);
+        $payment = isset($args["payment"]) ? $args["payment"] : [];
         $game->setGameStateValue("discount-coins", 999);
-        $card = $this->game->sqlWrapper->getCardFromId($arg);
+        $card = $game->sqlWrapper->getCardFromId($args["cardId"]);
         if ($card["position"] != "supply" || $card["info"]->type() != "item") {
           throw new BgaUserException(clienttranslate("You must select an item from the supply"));
         }
-        $game->buyCard($arg, true, false, true, false);
+        $game->buyCard($args["cardId"], $payment, true, false, ["type" => "card", "id" => $this->activeCard], false);
         $this->gainCardResource("card", 1);
         break;
       case Item::Flask:

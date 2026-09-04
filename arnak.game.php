@@ -728,7 +728,7 @@ class arnak extends  Bga\GameFramework\Table
       $this->gamestate->nextState("researchRemains");
     }
   }
-  function buyCard($cardId, $top = false, $mainAction = true, $force = true, $intoHandNoEffect = false) {
+  function buyCard($cardId, $payment = [], $top = false, $mainAction = true, $activation = NULL, $intoHandNoEffect = false) {
     $cardBought = $this->sqlWrapper->getCardFromId($cardId);
     $cardInfo = $cardBought["info"];
     if ($cardBought["position"] != 'supply') {
@@ -736,7 +736,7 @@ class arnak extends  Bga\GameFramework\Table
     }
 
     $player = $this->getActivePlayerId();
-    if (!$force) {
+    if (is_null($activation)) {
       if ($cardInfo->type() == "art") {
         $this->checkAction("buyArt");
       }
@@ -746,9 +746,15 @@ class arnak extends  Bga\GameFramework\Table
       else {
         throw new BgaUserException(clienttranslate($cardInfo->type()." card cannot be bought"));
       }
+      $activation = ["type" => "player"];
     }
     $amt = $this->gameData->cardCost($cardInfo);
     $resName = $cardInfo->type() == "item" ? "coins" : "compass";
+    $cardSpecial = $this->gameData->cardSpecial($cardInfo);
+    if (!is_null($cardSpecial) && isset($cardSpecial["mixedCost"]) && $cardSpecial["mixedCost"]) {
+      $resName = "mixed";
+    }
+
     if ($this->gamestate->getCurrentMainState()->name == "researchBonus") {
       if ($this->currentSpecialResearch() == "free-art") {
         $this->setGameStateValue("special-research-done", 1);
@@ -762,7 +768,31 @@ class arnak extends  Bga\GameFramework\Table
       $this->notifyAllPlayers("planeFree", clienttranslate('The card is free thanks to the location'), array());
     }
     else {
-      $this->gainResource($resName, $player, -$amt, array("component" => "card", "arg" => $cardId));
+      $discounts = [
+        "coins" => $this->getGameStateValue("discount-coins"),
+        "compass" => $this->getGameStateValue("discount-compass")
+      ];
+      $toPay = [];
+      if ($resName == "mixed") {
+        $amtNeeded = max(0, $amt - $discounts["coins"] - $discounts["compass"]);
+        if ($amtNeeded > 0 && (!isset($payment["coins"]) || !isset($payment["compass"]) || ($payment["coins"] + $payment["compass"] != $amtNeeded))) {
+          $params = ["cost" => $amtNeeded, "cardId" => $cardId, "activation" => $activation];
+          throw new BgaUserException(JSON_ENCODE(["mixedCost" => $params]));
+        }
+        foreach ($payment as $payResName => $payAmt) {
+          $resToPayAmt = min($amt, $payAmt + $discounts[$payResName]);
+          if ($resToPayAmt > 0) {
+            $toPay[$payResName] = $resToPayAmt;
+          }
+        }
+      }
+      else {
+        $toPay[$resName] = $amt;
+      }
+
+      foreach ($toPay as $resToPay => $amtToPay) {
+        $this->gainResource($resToPay, $player, -$amtToPay, array("component" => "card", "arg" => $cardId));
+      }
     }
     if ($cardInfo->type() == "art" && !$intoHandNoEffect) {
       $notif = [["msg" => clienttranslate('${playerName} plays ${cardName}')]];
@@ -793,7 +823,10 @@ class arnak extends  Bga\GameFramework\Table
           $cardInfo == Artifact::Twinfaced_Oracle || 
           $cardInfo == Artifact::Ritual_Incense ||
           $cardInfo == Artifact::Stones_of_Mourning ||
-          $cardInfo == Artifact::Coins_of_Mourning ) {
+          $cardInfo == Artifact::Coins_of_Mourning ||
+          $cardInfo == Artifact::Lesser_Tribute_Altar ||
+          $cardInfo == Artifact::Greater_Tribute_Altar ||
+          $cardInfo == Artifact::Grand_Tribute_Altar ) {
         $clientArgs = false;
       }
       if ($clientArgs) {
@@ -1787,7 +1820,7 @@ class arnak extends  Bga\GameFramework\Table
     $this->sqlWrapper->setGuardianBoonUsed($guardNum, false, ["msg" => clienttranslate('${player_name} get his guardian boon back')]);
   }
 
-  function useAssistant($assNum, $assArg = "") {
+  function useAssistant($assNum, $assArg, $payment) {
     $assistant = $this->sqlWrapper->getAssistantFromNum($assNum);
     $playerId = $this->getActivePlayerId();
     if ($this->getCurrentPlayerId() != $playerId) {
@@ -1817,7 +1850,7 @@ class arnak extends  Bga\GameFramework\Table
         if (isset($effect["discount"])) {
           $this->checkAction("useActionAssistant");
         }
-        $this->assistantEffect($assNum, $assArg, $assistant["gold"]);
+        $this->assistantEffect($assNum, $assArg, $assistant["gold"], $payment);
         return;
       }
 
@@ -1833,7 +1866,7 @@ class arnak extends  Bga\GameFramework\Table
       if (is_null($assistant["in_hand"])) {
         $goldPower = $this->getGameStateValue("art-active-assistant-gold") > 0;
         $effect = $this->gameData->assistantPower($assNum, $goldPower);
-        $this->assistantEffect($assNum, $assArg, $goldPower);
+        $this->assistantEffect($assNum, $assArg, $goldPower, $payment);
         if (!isset($effect["discount"]) && !isset($effect["discard"])) {
           $this->artDone();
         }
@@ -1877,7 +1910,7 @@ class arnak extends  Bga\GameFramework\Table
     $this->setGameStateValue("special-research-done", 1);
     $this->didResearch();
   }
-  function assistantEffect($assNum, $assArg, $gold) {
+  function assistantEffect($assNum, $assArg, $gold, $payment) {
     $assistant = $this->sqlWrapper->getAssistantFromNum($assNum);
     if ($assistant["in_hand"]) {
       $this->sqlWrapper->changeAssistantUsed($assNum, true, clienttranslate('${player_name} uses an assistant'));
@@ -1910,11 +1943,16 @@ class arnak extends  Bga\GameFramework\Table
       $this->upgrade($assArg, true);
     }
     if (isset($effect["discount"])) {
-      $this->setGameStateValue("discount-coins", $effect["discount"]);
-      $this->setGameStateValue("discount-compass", $effect["discount"]);
       $card = $this->sqlWrapper->getCardFromId($assArg);
+      if ($card["info"]->type() == "art") {
+        $this->setGameStateValue("discount-compass", $effect["discount"]);
+      }
+      else if ($card["info"]->type() == "item") {
+        $this->setGameStateValue("discount-coins", $effect["discount"]);
+      }
+
       $freeAction = ($this->gamestate->getCurrentMainState()->name == "artActivateAss") && $card["info"]->type() == "art";
-      $this->buyCard($assArg, false, !$freeAction);
+      $this->buyCard($assArg, $payment, false, !$freeAction, ["type" => "assistant", "id" => $assNum]);
       // not main action if on board
     }
 
