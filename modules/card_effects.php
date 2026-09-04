@@ -867,6 +867,21 @@ class CardEffects {
       case Item::Digging_Knife:
         $this->gainCardResource("arrowhead", 1);
         break;
+      case Item::Metal_Detector:
+        $args = JSON_DECODE($arg, true);
+        if (isset($args["coins"])) {
+          $this->gainCardResource("coins", 3);
+        }
+        else if(isset($args["cardId"])) {
+          $payment = isset($args["payment"]) ? $args["payment"] : [];
+          $game->setGameStateValue("discount-compass", 2);
+          $card = $game->sqlWrapper->getCardFromId($args["cardId"]);
+          if ($card["position"] != "supply" || $card["info"]->type() != "art") {
+            throw new BgaUserException(clienttranslate("You must select an artifact from the supply"));
+          }
+          $game->buyCard($args["cardId"], $payment, false, false, ["type" => "card", "id" => $this->activeCard], false);
+        }
+        break;
       default:
         throw new BgaUserException("cannot use item ".$item->value());
     }

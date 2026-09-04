@@ -1604,6 +1604,10 @@ function (dojo, declare) {
             this.stateArgs.set({knifeBonuses:{}});
             this.setClientState("selectKnife", {descriptionmyturn: _("Select 2 bonuses (click a card to exile)"), args: this.stateArgs.get()});
             break;
+          case "Item_Metal_Detector":
+            this.setClientState("metalDetector", {descriptionmyturn: _("Buy artifact or"), args: this.stateArgs.get()});
+            dojo.query(".card.supply[data-cardtype='art']").addClass("highlight-turn");
+            break;
           default:
             dojo.removeClass(cardDiv, "active");
             this.ajaxcall("/arnak/arnak/playCard.html", {
@@ -1936,6 +1940,9 @@ function (dojo, declare) {
             payment: btoa(JSON.stringify({})),
             lock: true
           }, this, function(result) {});
+          break;
+        case "metalDetector":
+          this.metalDetectorFn({cardId: cardDiv.dataset.cardid})();
           break;
         default:
           this.ajaxcall("/arnak/arnak/buyCard.html", {
@@ -2490,6 +2497,15 @@ function (dojo, declare) {
         }
       };
     },
+    metalDetectorFn(choice) {
+      return () => {
+        this.ajaxcall("/arnak/arnak/playCard.html", {
+          cardId: this.stateArgs.get().card.id,
+          arg: btoa(JSON.stringify(choice)),
+          lock: true
+        }, this, function(result) {}, function(result) {} );
+      };
+    },
     discountResearchArrowhead(evt) {
       this.stateArgs.set({researchDiscount: "arrowhead"});
       this.setClientState("selectResearch", {descriptionmyturn: _("You must select a research space"), args: this.stateArgs.get()});
@@ -2979,6 +2995,9 @@ function (dojo, declare) {
                 icons += (icon < (mixedCost.cost - compassPart)) ? coinIcon : compassIcon;
               this.addActionButton("mixed_cost_" + compassPart, icons, this.payMixed(mixedCost.cardId, mixedCost.cost - compassPart, compassPart, mixedCost.activation));
             }
+            break;
+          case "metalDetector":
+            this.addActionButton("gain_coins", _("Get ") + coinIcon + coinIcon + coinIcon + _(" instead"), this.metalDetectorFn({coins: true}));
             break;
         }
         if (this.last_server_state.name == "artWaitArgs" && !["exileForCard", "cardUpgrade"].includes(stateName)) {
