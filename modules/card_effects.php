@@ -886,6 +886,10 @@ class CardEffects {
         $game->exile($arg);
         $this->gainCardResource("coins", 1);
         break;
+      case Item::Surveyors_Set:
+        $game->setGameStateValue("discount-compass", 2);
+        $game->gamestate->nextState("mayTravel");
+        break;
       default:
         throw new BgaUserException("cannot use item ".$item->value());
     }
