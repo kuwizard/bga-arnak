@@ -1536,6 +1536,7 @@ function (dojo, declare) {
           case "Item_Machete":
           case "Item_Torch":
           case "Item_Axe":
+          case "Item_Hammer":
             this.setClientState("exileForCard", {descriptionmyturn: _("You may exile a card"), args: this.stateArgs.get()});
             break;
           case "Item_Airdrop":
