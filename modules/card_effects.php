@@ -882,6 +882,10 @@ class CardEffects {
           $game->buyCard($args["cardId"], $payment, false, false, ["type" => "card", "id" => $this->activeCard], false);
         }
         break;
+      case Item::Hammer:
+        $game->exile($arg);
+        $this->gainCardResource("coins", 1);
+        break;
       default:
         throw new BgaUserException("cannot use item ".$item->value());
     }
