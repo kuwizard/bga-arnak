@@ -164,6 +164,7 @@ class CardEffects {
         $this->gainCardResource("coins", 2);
         $game->setGameStateValue("art-active", $artifact->value);
         $game->setGameStateValue("art-active-assistant-gold", 0);
+        $game->setGameStateValue("art-active-assistant-players", 0);
         $game->gamestate->nextstate("activateAss");
         break;
       case Artifact::Cleansing_Cauldron:
@@ -174,6 +175,7 @@ class CardEffects {
         $this->gainCardResource("coins", 1);
         $game->setGameStateValue("art-active", $artifact->value);
         $game->setGameStateValue("art-active-assistant-gold", 1);
+        $game->setGameStateValue("art-active-assistant-players", 0);
         $game->gamestate->nextstate("activateAss");
         break;
       case Artifact::Decorated_Horn:
@@ -475,6 +477,7 @@ class CardEffects {
         $game->drawCard($this->playerId, false);
         $game->setGameStateValue("art-active", $artifact->value);
         $game->setGameStateValue("art-active-assistant-gold", $exileForGoldAssistant ? 1 : 0);
+        $game->setGameStateValue("art-active-assistant-players", 0);
         if ($exileForGoldAssistant) {
           $game->exile($this->activeCard);
         }
@@ -889,6 +892,13 @@ class CardEffects {
       case Item::Surveyors_Set:
         $game->setGameStateValue("discount-compass", 2);
         $game->gamestate->nextState("mayTravel");
+        break;
+      case Item::Stew_Pot:
+        //Dirty hack, so that Stew pot follow same path that Coconut
+        $game->setGameStateValue("art-active-assistant-gold", 1);
+        $game->setGameStateValue("art-active-assistant-players", 1);
+        $game->gamestate->nextState("playArt");
+        $game->gamestate->nextstate("activateAss");
         break;
       default:
         throw new BgaUserException("cannot use item ".$item->value());

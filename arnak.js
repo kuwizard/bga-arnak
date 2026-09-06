@@ -2109,7 +2109,7 @@ function (dojo, declare) {
       }
       var stateArgs = this.stateArgs.get();
       var exhausted = dojo.hasClass(dojo.query(".assistant-inner", evt.target)[0], "exhausted");
-      var inHand = dojo.hasClass(evt.target.parentNode, "player-camp");
+      var inHand = dojo.hasClass(evt.target.parentNode, "camp-" + this.player_id);
       if (inHand && this.gamedatas.gamestate["name"] == "hornSelectAss") {
         this.stateArgs.set({hornOld: num});
         this.setClientState("hornSelectNew", {descriptionmyturn: _("Select a new assistant"), args: this.stateArgs.get()});
@@ -2146,9 +2146,9 @@ function (dojo, declare) {
         var spec = a.special;
       }
       var playInHand = !exhausted && inHand && spec != "assistant-gold";
-      var playAtBoard = !inHand && this.gamedatas.gamestate.name == "artActivateAss";
+      var activateAssistant = this.gamedatas.gamestate.name == "artActivateAss";
       var callAction = false;
-      if (this.isCurrentPlayerActive() && (playInHand || playAtBoard)) {
+      if (this.isCurrentPlayerActive() && (playInHand || activateAssistant)) {
         var assistantEffect = this.material.assistants[num][gold?"gold":"silver"];
         var state = this.gamedatas.gamestate.name;
         if ("travel" in assistantEffect && state == "payTravel") {
@@ -2168,9 +2168,9 @@ function (dojo, declare) {
           this.stateArgs.set({assistantNum: num});
           this.setClientState("assExile", {descriptionmyturn: _("Select card to exile"), args: this.stateArgs.get()});
         }
-        else if ("discount" in assistantEffect && (playAtBoard || state == "selectAction")) {
+        else if ("discount" in assistantEffect && (activateAssistant || state == "selectAction")) {
           this.stateArgs.set({assistantNum: num});
-          this.setClientState("selectSupply", {descriptionmyturn: _("Select card to buy"), args: this.stateArgs.get()});
+          this.setClientState("selectSupply", {descriptionmyturn: _("Select card to buy"), args : this.stateArgs.get()});
           dojo.query(".card.supply").addClass("highlight-turn");
         }
         else if ("upgrade" in assistantEffect) {
@@ -2822,7 +2822,12 @@ function (dojo, declare) {
           dojo.query(".card.supply[data-cardtype='art']").addClass("highlight-turn");
           break;
         case "artActivateAss":
-          dojo.query(".arnak-board .assistant:not(.position-special1)").addClass("highlight-turn");
+          if (args.args.players) {
+            dojo.query(".player-camp .assistant").addClass("selectable highlight-turn")
+          }
+          else {
+            dojo.query(".arnak-board .assistant:not(.position-special1)").addClass("selectable highlight-turn");
+          }
           break;
         case "getBoonBack":
           if(this.isCurrentPlayerActive()) {

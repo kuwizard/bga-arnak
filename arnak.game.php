@@ -108,6 +108,7 @@ class arnak extends  Bga\GameFramework\Table
       "free-item-site-id" => 33,
       "art-active-assistant-gold" => 34,
       "research-statue-done" => 35,
+      "art-active-assistant-players" => 36,
 
       //  "my_second_global_variable" => 11,
       //    ...
@@ -918,7 +919,10 @@ class arnak extends  Bga\GameFramework\Table
     return array("num" => $num, "id" => $this->sqlWrapper->getCardId('art',$num));
   }
   function activeAssArgs() {
-    return array("gold" => ($this->getGameStateValue("art-active-assistant-gold") > 0));
+    return array(
+      "gold" => ($this->getGameStateValue("art-active-assistant-gold") > 0),
+      "players" => ($this->getGameStateValue("art-active-assistant-players") > 0)
+    );
   }
   function freeItemFallback () {
     $siteId = $this->getGameStateValue("free-item-site-id");
@@ -1853,6 +1857,24 @@ class arnak extends  Bga\GameFramework\Table
       $this->getNewAssistant($assNum);
       return;
     }
+
+    if ($this->gamestate->getCurrentMainState()->name == "artActivateAss") {
+      if ($assistant["in_offer"] == 4) {
+        throw new BgaUserException(clienttranslate("You cannot use artifacts with survivors from the first expedition (this is not a bug, this rule is confirmed with the game designers)"));
+      }
+      $goldPower = $this->getGameStateValue("art-active-assistant-gold") > 0;
+      $playerAssistant = $this->getGameStateValue("art-active-assistant-players") > 0;
+      $handAssistant = $assistant["in_hand"];
+      if ((!$playerAssistant && is_null($handAssistant)) || ($playerAssistant && !is_null($handAssistant))) {
+        $effect = $this->gameData->assistantPower($assNum, $goldPower);
+        $this->assistantEffect($assNum, $assArg, $goldPower, $payment);
+        if (!isset($effect["discount"]) && !isset($effect["discard"])) {
+          $this->artDone();
+        }
+        return;
+      }
+    }
+
     if ($assistant["in_hand"] == $playerId) {
       if ($this->currentSpecialResearch() == "assistant-gold" && $this->getGameStateValue("special-research-done") == 0) {
         $this->upgradeAssistant($assNum);
@@ -1880,20 +1902,6 @@ class arnak extends  Bga\GameFramework\Table
         throw new BgaUserException(clienttranslate("Cannot do anything with that assistant right now"));
       }
       return;
-    }
-    if ($this->gamestate->getCurrentMainState()->name == "artActivateAss") {
-      if ($assistant["in_offer"] == 4) {
-        throw new BgaUserException(clienttranslate("You cannot use artifacts with survivors from the first expedition (this is not a bug, this rule is confirmed with the game designers)"));
-      }
-      if (is_null($assistant["in_hand"])) {
-        $goldPower = $this->getGameStateValue("art-active-assistant-gold") > 0;
-        $effect = $this->gameData->assistantPower($assNum, $goldPower);
-        $this->assistantEffect($assNum, $assArg, $goldPower, $payment);
-        if (!isset($effect["discount"]) && !isset($effect["discard"])) {
-          $this->artDone();
-        }
-        return;
-      }
     }
     throw new BgaUserException(clienttranslate("Nothing to do with that assistant right now"));
   }
@@ -1933,13 +1941,13 @@ class arnak extends  Bga\GameFramework\Table
     $this->didResearch();
   }
   function assistantEffect($assNum, $assArg, $gold, $payment) {
+    $playerId = $this->getActivePlayerId();
     $assistant = $this->sqlWrapper->getAssistantFromNum($assNum);
-    if ($assistant["in_hand"]) {
+    if ($assistant["in_hand"] && $assistant["in_hand"] == $playerId) {
       $this->sqlWrapper->changeAssistantUsed($assNum, true, clienttranslate('${player_name} uses an assistant'));
     }
 
     $assArg = base64_decode($assArg);
-    $playerId = $this->getActivePlayerId();
     $this->incStat(1, "assistant-activated", $playerId);
     $this->incStat(1, "assistant-activated-".($gold ? "gold" : "silver"), $playerId);
     $resArg = array("component" => "assistant", "num" => $assNum);
@@ -2902,6 +2910,9 @@ class arnak extends  Bga\GameFramework\Table
 
       //Extra action
       $this->sqlWrapper->unsetExtraAction();
+
+      //Set global argument "opponent" needed for "artActivateAss" state
+      $this->setGameStateValue("art-active-assistant-players", 0);
     }
   }
 }
