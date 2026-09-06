@@ -1588,11 +1588,14 @@ function (dojo, declare) {
             dojo.query(".location-wrap.basic").addClass("highlight-turn");
             break;
           case "Item_Dog":
+          case "Item_Kitten":
+          case "Item_Puppy":
             this.stateArgs.selectedSites(1);
             this.setClientState("selectCardSite", {descriptionmyturn: _("Select a site"), args: this.stateArgs.get()});
+            var highlightOccupied = (cardInfo.varname == "Item_Kitten");
             for( var site of dojo.query(".location-wrap.basic") ) {
               var position = dojo.attr(site,"data-position");
-              if( dojo.query(`.meeple[data-position=${position}]`) == 0 ) {
+              if( highlightOccupied != (dojo.query(`.meeple[data-position=${position}]`) == 0) ) {
                 site.classList.add("highlight-turn");
               }
             }

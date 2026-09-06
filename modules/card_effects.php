@@ -821,15 +821,23 @@ class CardEffects {
         $game->siteEffect("basic", $site["location_num"]);
         break;
       case Item::Dog:
+      case Item::Kitten:
+      case Item::Puppy:
         $sites = JSON_DECODE($arg);
         $site = $game->sqlWrapper->getSite($sites[0]);
-        if (!$game->isUnoccupied($site)) {
+        $checkOccupied = ($item == Item::Kitten);
+        if ($checkOccupied && $game->isUnoccupied($site)) {
+          throw new BgaUserException(clienttranslate("That is not an occupied basecamp site"));
+        }
+        if (!$checkOccupied && !$game->isUnoccupied($site)) {
           throw new BgaUserException(clienttranslate("That is not an unoccupied basecamp site"));
         }
         if (!$game->checkSiteSize($site, ["basic"])) {
           throw new BgaUserException(clienttranslate("That is not a basecamp site"));
         }
-        $this->gainCardResource("compass", 1);
+        if ($item == Item::Dog) {
+          $this->gainCardResource("compass", 1);
+        }
         $game->siteEffect("basic", $site["location_num"]);
         break;
       case Item::Brush:
