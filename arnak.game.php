@@ -280,22 +280,22 @@ class arnak extends  Bga\GameFramework\Table
   }
 
   function createPositions($numPlayers, $idolBonus) {
-    $blocked = range(0, 4);
+    $blocked = $this->rowSites(0);
     shuffle($blocked);
     array_pop($blocked);
     array_pop($blocked);
     $boardPositions = [];
-    foreach(range(0, 16) as $i) {
-      $position = ["numSlots" => 1, "idol" => NULL];
-      if ($i < 5) {
-        if ($numPlayers == 4 || ($numPlayers == 3 && !in_array($i, $blocked))) {
-          $position["numSlots"] = 2;
-        }
+    foreach($this->rowSites(0) as $siteId) {
+      $numSlots = 1;
+      if ($numPlayers == 4 || ($numPlayers == 3 && !in_array($siteId, $blocked))) {
+        $numSlots = 2;
       }
-      else {
-        $position["idol"] = array_pop($idolBonus);
+      $boardPositions[$siteId] = ["numSlots" => $numSlots, "idol" => NULL];
+    }
+    foreach (range(1, 3) as $row) {
+      foreach ($this->rowSites($row) as $siteId) {
+        $boardPositions[$siteId] = ["numSlots" => 1, "idol" => array_pop($idolBonus)];
       }
-      $boardPositions[$i] = $position;
     }
     $this->sqlWrapper->createBoardPositions($boardPositions);
   }
@@ -1469,6 +1469,17 @@ class arnak extends  Bga\GameFramework\Table
     return false;
   }
 
+  function siteRow ($id) {
+    $siteToRow = [0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3];
+    return $siteToRow[$id];
+  }
+
+  function rowSites ($row) {
+    $rowToSites = [range(0, 4), range(5, 8), range(9, 12), range(13, 16)];
+    return $rowToSites[$row];
+  }
+
+
   function moveToSite($siteId, $movePayment, $relocateFrom = null) {
     $playerId = $this->getActivePlayerId();
     $guards = array();
@@ -1544,10 +1555,11 @@ class arnak extends  Bga\GameFramework\Table
       $this->siteEffect($site["size"], $site["location_num"]);
     }
     else {
-      if ($siteId < 5) {
+      $row = $this->siteRow($siteId);
+      if ($row == 0) {
         throw new BgaUserException("Weird, you are trying to discover base tile");
       }
-      if ($siteId < 13) {
+      if ($row < 3) {
         $compassAmt = -3;
       }
       else {
@@ -1609,11 +1621,12 @@ class arnak extends  Bga\GameFramework\Table
   }
   function revealLocation() {
     $siteId = $this->getGameStateValue("site-buffer");
-    if ($siteId < 5) {
+    $row = $this->siteRow($siteId);
+    if ($row == 0) {
       throw new BgaUserException("Weird, you are trying to discover base tile");
     }
 
-    if ($siteId < 13) {
+    if ($row < 3) {
       $size = 'small';
     }
     else {

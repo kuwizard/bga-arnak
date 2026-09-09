@@ -1628,6 +1628,26 @@ function (dojo, declare) {
               }, this, function(result) {});
             }
             break;
+          case "Item_Rope_Ladder":
+            this.stateArgs.selectedSites(1);
+            this.setClientState("selectCardSite", {descriptionmyturn: _("Select a site"), args: this.stateArgs.get()});
+            var meeplePos = [];
+            var allowedRows = [];
+            function toRow (position){ return Math.max(0, Math.floor((position - 1)/4));};
+            for (var candidate of dojo.query(".location-wrap")) {
+              var pos = candidate.dataset.position;
+              if (dojo.query(`.meeple.onboard.${color}[data-position=${pos}]`)[0]) {
+                var row = toRow(pos);
+                if (row < 3)
+                  allowedRows.push(row+1);
+              }
+            }
+            for (var candidate of dojo.query(".location-wrap")) {
+              var pos = candidate.dataset.position;
+              if (allowedRows.includes(toRow(pos)))
+                candidate.classList.add("highlight-turn");
+            }
+            break;
           default:
             dojo.removeClass(cardDiv, "active");
             this.ajaxcall("/arnak/arnak/playCard.html", {

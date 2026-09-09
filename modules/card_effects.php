@@ -942,6 +942,31 @@ class CardEffects {
           $game->gainGuardBack(intval($arg), $this->playerId);
         }
         break;
+      case Item::Rope_Ladder:
+        $sites = JSON_DECODE($arg);
+        $siteId = $sites[0];
+        $allowedRows = [];
+        $allSites = $game->sqlWrapper->getAllSites();
+        foreach ($allSites as $position => $site) {
+          foreach($site["slots"] as $playerMeeple) {
+            if ($playerMeeple == $this->playerId) {
+              $row = $game->siteRow($position);
+              if ($row < 3) {
+                $allowedRows[$row + 1] = 1;
+              }
+            }
+          }
+        }
+        $rowArg = $game->siteRow($siteId);
+        $siteArg = $allSites[$siteId];
+        if (!$siteArg["discovered"] || !isset($allowedRows[$rowArg])) {
+          throw new BgaUserException(clienttranslate("That is not a site in a row above your archelogist"));
+        }
+        $game->siteEffect($siteArg["size"], $siteArg["location_num"]);
+        if ($siteArg["size"] == "big") {
+          $this->gainCardResource("fear", 2);
+        }
+        break;
       default:
         throw new BgaUserException("cannot use item ".$item->value());
     }
