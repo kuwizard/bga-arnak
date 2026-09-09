@@ -928,6 +928,32 @@ class CardEffects {
         $game->buyCard($args["cardId"], $payment, false, false, ["type" => "card", "id" => $this->activeCard], false);
         $game->drawCard($this->playerId, true);
         break;
+      case Item::Calendar:
+        $round = $game->getGameStateValue("round");
+        if ($round == 1) {
+          $this->gainCardResource("coins", 1);
+          $game->exile($arg);
+        }
+        else if ($round == 2) {
+          $this->gainCardResource("compass", 1);
+          $game->exile($arg);
+        }
+        else if ($round == 3) {
+          $this->gainCardResource("compass", 1);
+          $this->gainCardResource("tablet", 1);
+        }
+        else if ($round == 4) {
+          $this->gainCardResource("card", 1);
+          $this->gainCardResource("tablet", 1);
+        }
+        else if ($round == 5) {
+          $this->gainCardResource("card", 1);
+          $args = JSON_DECODE($arg);
+          if ($args->use) {
+            $game->gainGuardBack($args->num, $this->playerId);
+          }
+        }
+        break;
       default:
         throw new BgaUserException("cannot use item ".$item->value());
     }

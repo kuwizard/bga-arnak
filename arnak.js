@@ -1613,6 +1613,21 @@ function (dojo, declare) {
             this.setClientState("metalDetector", {descriptionmyturn: _("Buy artifact or"), args: this.stateArgs.get()});
             dojo.query(".card.supply[data-cardtype='art']").addClass("highlight-turn");
             break;
+          case "Item_Calendar":
+            if (this.round == 1 || this.round == 2) {
+              this.setClientState("exileForCard", {descriptionmyturn: _("You may exile a card"), args: this.stateArgs.get()});
+            }
+            else if(this.round == 5) {
+              this.setClientState("getBoonBack", {descriptionmyturn: _("You may get back a guardian boon"), args: this.stateArgs.get()});
+            }
+            else {
+              dojo.removeClass(cardDiv, "active");
+              this.ajaxcall("/arnak/arnak/playCard.html", {
+                cardId: cardId,
+                lock: true
+              }, this, function(result) {});
+            }
+            break;
           default:
             dojo.removeClass(cardDiv, "active");
             this.ajaxcall("/arnak/arnak/playCard.html", {
