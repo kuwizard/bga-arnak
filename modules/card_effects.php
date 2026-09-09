@@ -908,6 +908,17 @@ class CardEffects {
         $game->gamestate->nextState("playArt");
         $game->gamestate->nextstate("activateAss");
         break;
+      case Item::Shipping_Crate:
+        $args = JSON_DECODE($arg, true);
+        $payment = isset($args["payment"]) ? $args["payment"] : [];
+        $game->setGameStateValue("discount-coins", 2);
+        $card = $game->sqlWrapper->getCardFromId($args["cardId"]);
+        if ($card["position"] != "supply" || $card["info"]->type() != "item") {
+          throw new BgaUserException(clienttranslate("You must select an item from the supply"));
+        }
+        $game->buyCard($args["cardId"], $payment, false, false, ["type" => "card", "id" => $this->activeCard], false);
+        $game->drawCard($this->playerId, true);
+        break;
       default:
         throw new BgaUserException("cannot use item ".$item->value());
     }
