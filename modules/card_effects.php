@@ -967,6 +967,24 @@ class CardEffects {
           $this->gainCardResource("fear", 2);
         }
         break;
+      case Item::Crossbow:
+        $bonuses = JSON_DECODE($arg);
+        $numGuards = count($game->sqlWrapper->getBoons($this->playerId, true)) + count($game->sqlWrapper->getBoons($this->playerId, false));
+        $sites = $game->sqlWrapper->getAllSites();
+        foreach ($sites as $site) {
+          if ($site["threat"] && $game->isOccupied($site, $this->playerId)) {
+            $numGuards++;
+          }
+        }
+        $numBonus = min(3, $numGuards);
+        if ($bonuses->compass + count($bonuses->exile) != $numBonus) {
+          throw new BgaUserException(clienttranslate("Invalid number of bonus"));
+        }
+        $this->gainCardResource("compass", $bonuses->compass);
+        foreach ($bonuses->exile as $cardId) {
+          $game->exile($cardId);
+        }
+        break;
       default:
         throw new BgaUserException("cannot use item ".$item->value());
     }

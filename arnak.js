@@ -1387,7 +1387,7 @@ function (dojo, declare) {
       var hand = dojo.hasClass(evt.target, "hand");
       var legit = true;
       if (!hand) {
-        legit = ["idolExile", "mayExile", "researchExile", "assExile", "guardExile", "exileForCard", "hairpinExile", "selectKnife"].indexOf(this.gamedatas.gamestate.name) > -1;
+        legit = ["idolExile", "mayExile", "researchExile", "assExile", "guardExile", "exileForCard", "hairpinExile", "selectKnife", "selectCrossbow"].indexOf(this.gamedatas.gamestate.name) > -1;
       }
       if (!legit) {
         return;
@@ -1482,7 +1482,9 @@ function (dojo, declare) {
         case "selectKnife":
           this.addKnifeBonus("exile", cardId);
           break;
-
+        case "selectCrossbow":
+          this.addCrossbowExile(cardId);
+          break;
         case "decideKeep":
           var keepSelection = this.stateArgs.get().keepSelection;
           if (dojo.hasClass(cardDiv, "selected")) {
@@ -1608,6 +1610,18 @@ function (dojo, declare) {
           case "Item_Army_Knife":
             this.stateArgs.set({knifeBonuses:{}});
             this.setClientState("selectKnife", {descriptionmyturn: _("Select 2 bonuses (click a card to exile)"), args: this.stateArgs.get()});
+            break;
+          case "Item_Crossbow":
+            var allGuardians = this.gamedatas.players[this.player_id].resources.guardian;
+            for (var candidate of dojo.query(".guardian-wrap")) {
+              var pos = candidate.parentNode.dataset.position;
+              if (dojo.query(`.meeple.onboard.${color}[data-position=${pos}]`).length > 0) {
+                allGuardians++;
+              }
+            }
+            var maxBonus = Math.min(3, allGuardians);
+            this.stateArgs.set({crossbowBonuses: {size: maxBonus, selection: {}}});
+            this.setClientState("selectCrossbow", {descriptionmyturn: this.fsr(_("Select ${quantity} cards to exile or compass."), {quantity: maxBonus}), args: this.stateArgs.get()});
             break;
           case "Item_Metal_Detector":
             this.setClientState("metalDetector", {descriptionmyturn: _("Buy artifact or"), args: this.stateArgs.get()});
@@ -2474,6 +2488,47 @@ function (dojo, declare) {
         }, this, function(result) {}, this.cancelClientstate);
       }
     },
+    updateCrossbowButton() {
+      var span = dojo.query("#button_crossbow_compass span")[0];
+      var buttons = dojo.query("#button_crossbow_compass div");
+      var crossbowBonuses = this.stateArgs.get().crossbowBonuses;
+      var numExile = Object.keys(crossbowBonuses.selection).length;
+      var numCompass = crossbowBonuses.size - numExile;
+      span.innerHTML = this.fsr(_("Exile ${numExile} cards"), {numExile: numExile});
+      if (numCompass > 0)
+        span.innerHTML += ", " + _("gain");
+      else
+        span.innerHTML += ", " + _("gain no compass");
+      for (var i = 0; i < buttons.length; i++)
+        buttons[i].style.display = (i < numCompass) ? "inline" : "none";
+    },
+    addCrossbowExile(cardId) {
+      var divCard = dojo.query(`.camp-${this.getActivePlayerId()} .card[data-cardid=${cardId}]`)[0];
+      var crossbowBonuses = this.stateArgs.get().crossbowBonuses;
+      var isActive = crossbowBonuses.selection.hasOwnProperty(cardId);
+      if (isActive) {
+        delete crossbowBonuses.selection[cardId];
+        dojo.removeClass(divCard, "blueSelection", isActive);
+      }
+      else if (Object.keys(crossbowBonuses.selection).length < crossbowBonuses.size) {
+        dojo.addClass(divCard, "blueSelection", isActive);
+        crossbowBonuses.selection[cardId] = true;
+      }
+      this.updateCrossbowButton();
+    },
+    crossbow_confirm() {
+      var stateArgs = this.stateArgs.get();
+      var crossbowBonuses = stateArgs.crossbowBonuses;
+      var bonuses = {
+        compass: crossbowBonuses.size - Object.keys(crossbowBonuses.selection).length,
+        exile: Object.keys(crossbowBonuses.selection)
+      };
+      this.ajaxcall("/arnak/arnak/playCard.html", {
+        cardId: this.stateArgs.get().card.id,
+        arg: btoa(JSON.stringify(bonuses)),
+        lock: true
+      }, this, function(result) {}, this.cancelClientstate);
+    },
     knifeBonus_coins(evt) {
       this.addKnifeBonus("coins");
     },
@@ -2762,8 +2817,10 @@ function (dojo, declare) {
         case "mustDiscard": case "mustDiscardFree": case "discardForCard": case "mayDiscard":
           dojo.query(".camp-" + this.getActivePlayerId() + " .hand.card").addClass("discardable");
           break;
-        case "idolExile": case "researchExile": case "assExile": case "guardExile": case "exileForCard": case "mayExile": case "hairpinExile": case "selectKnife":
+        case "idolExile": case "researchExile": case "assExile": case "guardExile": case "exileForCard": case "mayExile": case "hairpinExile": case "selectKnife": case "selectCrossbow":
           dojo.query(".camp-" + this.getActivePlayerId() + " :is(.hand.card, .play.card)").addClass("exilable");
+          if (stateName == "selectCrossbow")
+            this.updateCrossbowButton();
           break;
         case "idolRefresh":
           dojo.query(".camp-" + this.getActivePlayerId() + " .assistant").addClass("highlight-turn");
@@ -2882,7 +2939,7 @@ function (dojo, declare) {
         case "mustDiscard": case "mustDiscardFree": case "discardForCard": case "mayDiscard":
           dojo.query(".discardable").removeClass("discardable");
           break;
-        case "idolExile": case "researchExile": case "assExile": case "guardExile": case "exileForCard": case "mayExile": case "hairpinExile": case "selectKnife":
+        case "idolExile": case "researchExile": case "assExile": case "guardExile": case "exileForCard": case "mayExile": case "hairpinExile": case "selectKnife": case "selectCrossbow":
           dojo.query(".exilable").removeClass("exilable");
           break;
         case "payTravel":
@@ -3005,6 +3062,9 @@ function (dojo, declare) {
             this.addActionButton("button_knife_coins", coinIcon, 'knifeBonus_coins');
             this.addActionButton("button_knife_tablet", tabletIcon, 'knifeBonus_tablet');
             this.addActionButton("button_knife_compass", compassIcon, 'knifeBonus_compass');
+            break;
+          case "selectCrossbow":
+            this.addActionButton("button_crossbow_compass", "<span></span>" + compassIcon + compassIcon + compassIcon, 'crossbow_confirm');
             break;
           case "decideKeep":
             this.addActionButton("button_confirm_keep", _("Confirm"), "confirmKeep");
@@ -3495,6 +3555,7 @@ function (dojo, declare) {
       this.gamedatas.players[a.playerId].resources.guardian += 1;
       this.updateResource(a.playerId, "guardian");
       this.gamedatas.players[a.playerId].boons.available.push(a.guardNum);
+      this.gamedatas.players[a.playerId].guardian += 1;
       var format = (Object.keys(this.material.guardians[a.guardNum].boon)[0] == "travel")? "small" : "normal";
       var newDiv = this.boonDiv(a.guardNum, format, a.playerId);
       var targetB = dojo.position(targetBoard);
