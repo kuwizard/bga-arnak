@@ -1540,6 +1540,7 @@ function (dojo, declare) {
             this.setClientState("exileForCard", {descriptionmyturn: _("You may exile a card"), args: this.stateArgs.get()});
             break;
           case "Item_Airdrop":
+          case "Item_Shipping_Crate":
             this.setClientState("selectItem", {descriptionmyturn: _("Select an item from the supply"), args: this.stateArgs.get()});
             dojo.query(".card.supply[data-cardtype='item']").addClass("highlight-turn");
             break;
