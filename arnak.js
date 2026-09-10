@@ -443,8 +443,8 @@ function (dojo, declare) {
       this.updateSiteTooltips();
 
       dojo.query(".site-box").connect("click", this, "siteClick");
-      dojo.query(".idol-bonus").connect("click", this, "clickIdolBonus");
-      dojo.query(".idol-highlight-box").connect("click", this, "highlightIdol");
+      dojo.query(`.camp-${this.player_id} .idol-bonus`).connect("click", this, "clickIdolBonus");
+      dojo.query(`.camp-${this.player_id} .idol-highlight-box`).connect("click", this, "highlightIdol");
       dojo.query(".display-deck").connect("click", this, "displayDeck");
       dojo.query(".display-discard").connect("click", this, "displayDiscard");
 
@@ -458,8 +458,8 @@ function (dojo, declare) {
       return ["boot", "ship", "car", "plane"];
     },
     highlightIdol: function() {
-      dojo.query(".idol-bonus").addClass("idol-highlight");
-      setTimeout(function() {dojo.query(".idol-highlight").removeClass("idol-highlight");}, 500);
+      dojo.query(`.camp-${this.player_id} .idol-bonus`).addClass("idol-highlight");
+      setTimeout(() => {dojo.query(".idol-highlight").removeClass("idol-highlight");}, 500);
     },
     createTempleTilesPicker: function() {
       function randomize(n) {
@@ -1678,6 +1678,10 @@ function (dojo, declare) {
             this.setClientState("artSelectAss", {descriptionmyturn: _("You must choose an assistant to refresh"), args: this.stateArgs.get()});
             dojo.query(".camp-" + this.player_id + " .assistant").addClass("highlight-turn");
             break;
+          case "Item_Idol_Research":
+            this.setClientState("selectIdolBonus", {descriptionmyturn: _("You must choose an idol slot effect"), args: this.stateArgs.get()});
+            dojo.query(`.camp-${this.player_id} .idol-bonus`).addClass("idol-highlight");
+            break;
           default:
             dojo.removeClass(cardDiv, "active");
             this.ajaxcall("/arnak/arnak/playCard.html", {
@@ -2659,10 +2663,19 @@ function (dojo, declare) {
       }, this, function(result) {});
     },
     clickIdolBonus: function(evt) {
-      this.ajaxcall("/arnak/arnak/idolBonus.html", {
-        bonusName: evt.target.dataset.bonus,
-        lock: true
-      }, this, function(result) {});
+      if (this.gamedatas.gamestate.name == "selectIdolBonus") {
+        this.ajaxcall("/arnak/arnak/playCard.html", {
+          cardId: this.stateArgs.get().card.id,
+          arg: btoa(evt.target.dataset.bonus),
+          lock: true
+        }, this, function(result) {});
+      }
+      else {
+        this.ajaxcall("/arnak/arnak/idolBonus.html", {
+          bonusName: evt.target.dataset.bonus,
+          lock: true
+        }, this, function(result) {});
+      }
     },
     endTurn: function() {
       this.ajaxcall("/arnak/arnak/endTurn.html", {
@@ -2854,6 +2867,7 @@ function (dojo, declare) {
     {
       this.stateArgs = StateArgs(args.args);
       dojo.query(".highlight-turn").removeClass("highlight-turn");
+      dojo.query(".idol-highlight").removeClass("idol-highlight");
       switch(stateName) {
         case "mustDiscard": case "mustDiscardFree": case "discardForCard": case "mayDiscard":
           dojo.query(".camp-" + this.getActivePlayerId() + " .hand.card").addClass("discardable");

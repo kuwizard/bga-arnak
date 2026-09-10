@@ -1021,12 +1021,14 @@ class CardEffects {
         if (!$arg) {
           break;
         }
-
         $assistant = $game->sqlWrapper->getAssistantFromNum($arg);
         if($assistant['in_hand'] != $this->playerId) {
           throw new BgaUserException(clienttranslate("Nothing to do with that assistant right now"));
         }
         $game->refreshAssistant($arg);
+        break;
+      case Item::Idol_Research:
+        $game->idolSlotEffect($arg, $this->playerId, array("component" => "card", "arg" => $this->activeCard));
         break;
       default:
         throw new BgaUserException("cannot use item ".$item->value());
