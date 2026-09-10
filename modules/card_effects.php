@@ -989,6 +989,11 @@ class CardEffects {
         $this->gainCardResource("compass", 1);
         $this->gainCardResource("tablet", 1);
         break;
+      case Item::Plaster_Casting:
+        $this->gainCardResource("compass", 1);
+        $this->gainCardResource("tablet", 1);
+        $game->sqlWrapper->setPlayerEffects($this->playerId, Effect::Plaster_Casting);
+        break;
       default:
         throw new BgaUserException("cannot use item ".$item->value());
     }

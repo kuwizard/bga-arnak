@@ -1261,6 +1261,11 @@ function (dojo, declare) {
         dojo.place(dojo.create("div", {class: "arrow", innerHTML: "➞"}), effectDiv);
         dojo.place(dojo.create("div", {class: "icon plane"}), effectDiv);
       }
+      else if (effect == "plaster-casting") {
+        dojo.place(dojo.create("div", {class: "icon overcome"}), effectDiv);
+        dojo.place(dojo.create("div", {class: "arrow", innerHTML: "➞"}), effectDiv);
+        dojo.place(dojo.create("div", {class: "icon tablet"}), effectDiv);
+      }
       return effectDiv;
     },
     updateScore() {

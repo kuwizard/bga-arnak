@@ -1412,6 +1412,9 @@ class arnak extends  Bga\GameFramework\Table
       }
     }
     $this->sqlWrapper->setGuardianToPlayer($guardNum, $playerId, ["msg" => clienttranslate('${player_name} overcame the guardian')]);
+    if ($this->effectActive($playerId, Effect::Plaster_Casting)) {
+      $this->gainResource("tablet", $playerId, 1, array("component" => "guardian", "num" => $guardNum));
+    }
     $this->incStat(1, "guardians", $playerId);
     $this->incStat(1, "guardians-".$this->getGameStateValue("round"), $playerId);
   }
