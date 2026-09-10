@@ -1023,6 +1023,12 @@ class CardEffects {
           $game->upgrade($options->upgrade, true);
         }
         break;
+      case Item::Llama:
+        $options = JSON_DECODE($arg);
+        $this->gainCardResource("coins", 1);
+        $this->gainCardResource("card", 1);
+        $game->upgrade($options[0], true);
+        break;
       default:
         throw new BgaUserException("cannot use item ".$item->value());
     }
