@@ -994,6 +994,23 @@ class CardEffects {
         $this->gainCardResource("tablet", 1);
         $game->sqlWrapper->setPlayerEffects($this->playerId, Effect::Plaster_Casting);
         break;
+      case Item::Thermometer:
+        $options = JSON_DECODE($arg);
+        if (isset($options->card)) {
+          $this->gainCardResource("card", 1);
+        }
+        else {
+          $numCardsInPlay = count($game->sqlWrapper->getCards($this->playerId, 'play'));
+          if ($numCardsInPlay < 3 || ($options->compass == 2 && $numCardsInPlay < 8)) {
+            throw new BgaUserException(clienttranslate("You do not have enough cards in your play area"));
+          }
+          if ($options->compass != 1 && $options->compass != 2) {
+            throw new BgaUserException(clienttranslate("Invalid compass choice"));
+          }
+          $this->gainCardResource("compass", $options->compass);
+          $game->upgrade($options->upgrade, true);
+        }
+        break;
       default:
         throw new BgaUserException("cannot use item ".$item->value());
     }

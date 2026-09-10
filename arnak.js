@@ -1667,6 +1667,9 @@ function (dojo, declare) {
                 candidate.classList.add("highlight-turn");
             }
             break;
+          case "Item_Thermometer":
+            this.setClientState("thermometer", {descriptionmyturn: _("You may select one option"), args: this.stateArgs.get()});
+            break;
           default:
             dojo.removeClass(cardDiv, "active");
             this.ajaxcall("/arnak/arnak/playCard.html", {
@@ -2407,9 +2410,18 @@ function (dojo, declare) {
             this.setClientState("cardUpgrade", {descriptionmyturn: descriptionPrefix + " : " + _("You may select one option"), args: this.stateArgs.get()});
           }
           else {
+            var stateArgs = this.stateArgs.get();
+            var card = stateArgs.card;
+            var varName = this.material.cards[card.type][card.num].varname;
+            var args = {};
+            if (varName == "Item_Thermometer")
+              args = {upgrade: stateArgs.upgrades.choices[0], compass: stateArgs.numCompass};
+            else
+              args = stateArgs.upgrades.choices;
+
             this.ajaxcall("/arnak/arnak/playCard.html", {
-              cardId: stateArgs.card.id,
-              arg: btoa(JSON.stringify(this.stateArgs.get().upgrades.choices)),
+              cardId: card.id,
+              arg: btoa(JSON.stringify(args)),
               lock: true
             }, this, function(result) {});
           }
@@ -2604,6 +2616,22 @@ function (dojo, declare) {
           arg: btoa(JSON.stringify(choice)),
           lock: true
         }, this, function(result) {}, function(result) {} );
+      };
+    },
+    thermometerFn(choice, numCompass) {
+      return () => {
+        if (choice == "upgrade") {
+          this.stateArgs.upgrades(1);
+          this.stateArgs.set({numCompass: numCompass});
+          this.setClientState("cardUpgrade", {descriptionmyturn:  _("You may select one option"), args: this.stateArgs.get()});
+        }
+        else if(choice == "card") {
+          this.ajaxcall("/arnak/arnak/playCard.html", {
+            cardId: this.stateArgs.get().card.id,
+            arg: btoa(JSON.stringify({card: true})),
+            lock: true
+          }, this, function(result) {}, this.cancelClientstate );
+        }
       };
     },
     discountResearchArrowhead(evt) {
@@ -3108,6 +3136,14 @@ function (dojo, declare) {
             break;
           case "metalDetector":
             this.addActionButton("gain_coins", _("Get ") + coinIcon + coinIcon + coinIcon + _(" instead"), this.metalDetectorFn({coins: true}));
+            break;
+          case "thermometer":
+            var numCardsInPlay = this.play.size();
+            this.addActionButton("draw_card", _("Draw card"), this.thermometerFn("card"));
+            if (numCardsInPlay >= 3)
+              this.addActionButton("upgrade_single_compass", _("Upgrade and gain ") + compassIcon, this.thermometerFn("upgrade", 1));
+            if (numCardsInPlay >= 8)
+              this.addActionButton("upgrade_double_compass", _("Upgrade and gain ") + compassIcon + compassIcon, this.thermometerFn("upgrade", 2));
             break;
         }
         if (this.last_server_state.name == "artWaitArgs" && !["exileForCard", "cardUpgrade"].includes(stateName)) {
