@@ -65,15 +65,25 @@ input[type='checkbox'] {
 }
 
 @keyframes highlightBlink {
-  0% {
-    outline-color: rgba(193, 53, 2, 1);
-    outline-width: 29px;
+    0% {
+        outline-color: rgba(193, 53, 2, 1);
+        outline-width: 29px;
     }
 
     100% {
         outline-color: rgba(234, 53, 2, .8);
     }
 }
+
+@keyframes highlightIdolBlink {
+    0% {
+        border: green 3px solid;
+    }
+    100% {
+        border: lime 3px solid;
+    }
+}
+
 #score-wrap {
     position: absolute;
     height: 292px;
@@ -355,42 +365,29 @@ button.layout-button {
 
 .idol-bonus {
     position: absolute;
-    width: 50px;
-    height: 30px;
     cursor: pointer;
-    background: green;
-    opacity: 0;
-    transition: opacity .5s;
+    left: 204px;
+    width: 85px;
 }
 .idol-bonus.bonus-jewel {
-    left: 207px;
-    top: 21px;
-    width: 85px;
-    height: 30px;
+    top: 20px;
+    height: 29px;
 }
 .idol-bonus.bonus-arrowhead {
-    left: 217px;
-    top: 57px;
-    width: 59px;
-    height: 31px;
-}
-.idol-bonus.bonus-tablet {
-    left: 212px;
-    top: 95px;
-    width: 70px;
+    top: 56px;
     height: 30px;
 }
+.idol-bonus.bonus-tablet {
+    top: 94px;
+    height: 29px;
+}
 .idol-bonus.bonus-coins {
-    left: 213px;
-    top: 131px;
-    width: 66px;
-    height: 33px;
+    top: 130px;
+    height: 30px;
 }
 .idol-bonus.bonus-card {
-    left: 215px;
-    top: 171px;
-    width: 60px;
-    height: 32px;
+    top: 168px;
+    height: 31px;
 }
 .idol-highlight-box {
     position: absolute;
@@ -401,8 +398,11 @@ button.layout-button {
 }
 
 .idol-highlight {
-    
-    opacity: .5;
+    border-radius: 10px;
+    animation: highlightIdolBlink 1s infinite alternate;
+}
+.opp-camp .idol-bonus {
+    pointer-events: none;
 }
 
 .player-board {

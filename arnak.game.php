@@ -1038,21 +1038,25 @@ class arnak extends  Bga\GameFramework\Table
     $this->checkAction("useIdol");
     $playerId = $this->getActivePlayerId();
     $this->moveIdol($playerId, -1);
-    $resArg = array("component" => "idol", "type" => $bonusName);
+    $source = array("component" => "idol", "type" => $bonusName);
+    $this->idolSlotEffect($bonusName, $playerId, $source);
+  }
+
+  function idolSlotEffect($bonusName, $playerId, $source) {
     switch($bonusName) {
       case "jewel":
-        $this->gainResource("coins", $playerId, -1, $resArg);
-        $this->gainResource("jewel", $playerId, 1, $resArg);
+        $this->gainResource("coins", $playerId, -1, $source);
+        $this->gainResource("jewel", $playerId, 1, $source);
         break;
       case "arrowhead":
-        $this->gainResource("arrowhead", $playerId, 1, $resArg);
+        $this->gainResource("arrowhead", $playerId, 1, $source);
         break;
       case "tablet":
-        $this->gainResource("tablet", $playerId, 2, $resArg);
+        $this->gainResource("tablet", $playerId, 2, $source);
         break;
       case "coins":
-        $this->gainResource("coins", $playerId, 1, $resArg);
-        $this->gainResource("compass", $playerId, 1, $resArg);
+        $this->gainResource("coins", $playerId, 1, $source);
+        $this->gainResource("compass", $playerId, 1, $source);
         break;
       case "card":
         $this->gainResource("card", $playerId, 1);
