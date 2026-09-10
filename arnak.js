@@ -1670,6 +1670,10 @@ function (dojo, declare) {
           case "Item_Thermometer":
             this.setClientState("thermometer", {descriptionmyturn: _("You may select one option"), args: this.stateArgs.get()});
             break;
+          case "Item_Llama":
+            this.stateArgs.upgrades(1);
+            this.setClientState("cardUpgrade", {descriptionmyturn: _("You may select one option"), args: this.stateArgs.get()});
+            break;
           default:
             dojo.removeClass(cardDiv, "active");
             this.ajaxcall("/arnak/arnak/playCard.html", {
