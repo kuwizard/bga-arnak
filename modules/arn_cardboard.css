@@ -621,6 +621,10 @@ For back boons
   width: 61px
 }
 
+.effect.plaster-casting {
+  width: 67px
+}
+
 .temple-wrap {
     display: flex;
     flex-wrap: wrap;

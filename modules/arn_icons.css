@@ -122,6 +122,11 @@
     width: 23px; height: 33px;
     background: url('../img/misc_icons.png') -25px -6px;
 }
+
+.icon.overcome {
+    width: 38px; height: 28px;
+    background: url('../img/misc_icons.png') -54px -6px;
+}
 /****/
 
 .arnak-board .idol, .player-camp .idol {
@@ -330,3 +335,12 @@
     margin: -47px -55px -52px -47px;
 }
 
+.effect .icon.overcome {
+    transform: scale(0.7);
+    margin: -3px -15px -1px -5px;
+}
+
+.effect .icon.tablet {
+    transform: scale(0.19);
+    margin: -44px -32px -42px -33px;
+}
