@@ -985,6 +985,10 @@ class CardEffects {
           $game->exile($cardId);
         }
         break;
+      case Item::Stone_Rubbing:
+        $this->gainCardResource("compass", 1);
+        $this->gainCardResource("tablet", 1);
+        break;
       default:
         throw new BgaUserException("cannot use item ".$item->value());
     }
