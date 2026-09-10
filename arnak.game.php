@@ -2483,27 +2483,32 @@ class arnak extends  Bga\GameFramework\Table
     }
     foreach ($this->loadPlayersBasicInfos() as $playerId => $player) {
       $playerResearch = $this->sqlWrapper->getPlayerResearch($playerId);
-      $auxScore = $this->score("research", $playerId);
       $this->setStat($this->score("art", $playerId), "score-art", $playerId);
       $this->setStat($this->score("item", $playerId), "score-item", $playerId);
 
       $cost = 0;
+      $winsTies = false;
       foreach ($this->sqlWrapper->getCards($playerId, NULL, 'item') as $card) {
-          $cost += $this->gameData->cardCost($card["info"]);
+        $cost += $this->gameData->cardCost($card["info"]);
+        if ($card["info"] == Item::Fancy_Tea_Set) {
+          $winsTies = true;
         }
+      }
       $this->setStat($cost, "cost-item", $playerId);
       $cost = 0;
       foreach ($this->sqlWrapper->getCards($playerId, NULL, 'art') as $card) {
-          $cost += $this->gameData->cardCost($card["info"]);
-        }
+        $cost += $this->gameData->cardCost($card["info"]);
+      }
       $this->setStat($cost, "cost-art", $playerId);
 
       $this->setStat($this->gameData->researchStep($playerResearch["research_book"]), "book-step", $playerId);
       $this->setStat($this->gameData->researchStep($playerResearch["research_glass"]), "glass-step", $playerId);
 
+      $auxScore = $winsTies ? 1000 : 0;
       if ($this->gameData->researchStep($playerResearch["research_glass"]) == 8) {
         $auxScore += 100 * (5 - $playerResearch["temple_rank"]);
       }
+      $auxScore += $this->score("research", $playerId);
       $this->sqlWrapper->setPlayerScoreAux($playerId, $auxScore);
     }
 

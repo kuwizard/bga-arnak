@@ -1674,6 +1674,10 @@ function (dojo, declare) {
             this.stateArgs.upgrades(1);
             this.setClientState("cardUpgrade", {descriptionmyturn: _("You may select one option"), args: this.stateArgs.get()});
             break;
+          case "Item_Fancy_Tea_Set":
+            this.setClientState("artSelectAss", {descriptionmyturn: _("You must choose an assistant to refresh"), args: this.stateArgs.get()});
+            dojo.query(".camp-" + this.player_id + " .assistant").addClass("highlight-turn");
+            break;
           default:
             dojo.removeClass(cardDiv, "active");
             this.ajaxcall("/arnak/arnak/playCard.html", {

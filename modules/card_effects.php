@@ -1017,6 +1017,17 @@ class CardEffects {
         $this->gainCardResource("card", 1);
         $game->upgrade($options[0], true);
         break;
+      case Item::Fancy_Tea_Set:
+        if (!$arg) {
+          break;
+        }
+
+        $assistant = $game->sqlWrapper->getAssistantFromNum($arg);
+        if($assistant['in_hand'] != $this->playerId) {
+          throw new BgaUserException(clienttranslate("Nothing to do with that assistant right now"));
+        }
+        $game->refreshAssistant($arg);
+        break;
       default:
         throw new BgaUserException("cannot use item ".$item->value());
     }
