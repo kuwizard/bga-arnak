@@ -393,6 +393,9 @@ class Tooltips {
       "<li>" + goldEffect + "</li>" :
       silverEffect + "<li>" + " " + this.fsr(_("If upgraded, ${effect} instead"), { effect : goldEffect.toLowerCase() }) + "</li>") + generalExplanation + stackHeight + "</ul>" + image + "</div>";
   }
+  spareTravelIcons() {
+    return "<h3>" + _("Travel symbols") + "</h3><div>" + _("These are travel symbol that can be used for your main action or a free action. They will vanish at the end of your turn.") + "</div>";
+  }
 
   // COPY PASTE DEFINITION OF TRANSLATION FUNCTION TO AVOID INFINITE LOOPS
   fsr(log, args) {
