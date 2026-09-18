@@ -429,8 +429,9 @@ class arnak extends Table
       $result['players'][$idPlayer]["hand_amt"] = count($this->sqlWrapper->getPublicCards($idPlayer, 'hand')) + count($this->sqlWrapper->getPublicCards($idPlayer, 'keep'));
       $result['players'][$idPlayer]["assistants"] = $this->sqlWrapper->getPlayerAssistants($idPlayer);
       $availableBoons = $this->sqlWrapper->getBoons($idPlayer, true);
-      $result['players'][$idPlayer]["guardians"] = $availableBoons;
-      $result['players'][$idPlayer]["resources"]["guardian"] = count($availableBoons) + count($this->sqlWrapper->getBoons($idPlayer, false));
+      $usedBoons = $this->sqlWrapper->getBoons($idPlayer, false);
+      $result['players'][$idPlayer]["boons"] = ["available" => $availableBoons, "used" => $usedBoons];
+      $result['players'][$idPlayer]["resources"]["guardian"] = count($availableBoons) + count($usedBoons);
     }
 
     $result['artSupply'] = $this->sqlWrapper->getPublicCards(null, 'supply', 'art');
@@ -1089,10 +1090,7 @@ class arnak extends Table
         break;
       case "guardian":
         $num = $pay["num"];
-        $boons = $this->sqlWrapper->getBoons($playerId, true);
-        if (!in_array($num, $boons)) {
-          throw new BgaUserException(clienttranslate("That is not your guardian boon"));
-        }
+        $this->checkBoon($num, $playerId, true);
         $boon = $this->gameData->guardianBoon($num);
         if(!isset($boon["travel"])) {
           throw new BgaUserException(clienttranslate("Cannot pay travel with guardian $num"));
@@ -1652,14 +1650,30 @@ class arnak extends Table
     }
   }
 
+  function checkBoon($guardNum, $playerId, $available) {
+    $boons = $this->sqlWrapper->getBoons($playerId, $available);
+    if (!in_array($guardNum, $boons)) {
+      $otherBoons = $this->sqlWrapper->getBoons($playerId, !$available);
+      if (in_array($guardNum, $otherBoons)) {
+        if ($available) {
+          throw new BgaUserException(clienttranslate("You have already used that boon"));
+        }
+        else {
+          throw new BgaUserException(clienttranslate("You have not used that boon yet"));
+        }
+      }
+      else {
+        throw new BgaUserException(clienttranslate("That is not your guardian boon"));
+      }
+    }
+  }
+
   function useGuard($guardNum, $arg = "") {
     $this->checkAction("useGuardPower");
     $arg = base64_decode($arg);
     $playerId = $this->getCurrentPlayerId();
-    $boons = $this->sqlWrapper->getBoons($playerId, true);
-    if (!in_array($guardNum, $boons)) {
-      throw new BgaUserException(clienttranslate("That is not your guardian boon"));
-    }
+    $this->checkBoon($guardNum, $playerId, true);
+
     $this->sqlWrapper->setGuardianBoonUsed($guardNum, ["msg" => clienttranslate('${player_name} uses his guardian boon')]);
 
     $boon = $this->gameData->guardianBoon($guardNum);
