@@ -2390,6 +2390,14 @@ function (dojo, declare) {
 
       }, this, function(result) {});
     },
+    uncoverFn: function(uncover) {
+      return () => {
+        this.ajaxcall("/arnak/arnak/uncoverIdol.html", {
+          choice: (uncover ? 1 : 0),
+          lock: true
+        }, this, function(result) {});
+      };
+    },
     upgrade: function(type) {
       var stateArgs = this.stateArgs.get();
       switch(this.gamedatas.gamestate.name) {
@@ -3088,7 +3096,10 @@ function (dojo, declare) {
             }
             this.addActionButton("button_plane_compass", _("Get ") + icons + _(" instead"), 'planeCompass');
             break;
-
+          case 'waitIdolSlot':
+            this.addActionButton("button_uncover_idol", _("Move one idol back"), this.uncoverFn(true));
+            this.addActionButton("button_skip_uncover", _("Skip effect"), this.uncoverFn(false));
+            break;
           case 'idolUpgrade': case 'researchUpgrade': case "assUpgrade": case "guardUpgrade": case 'cardUpgrade':
             this.addActionButton("button_upgrade_1", tabletIcon + arrow + arrowheadIcon, 'upgrade1');
             this.addActionButton("button_upgrade_2", arrowheadIcon + arrow + jewelIcon, 'upgrade2');

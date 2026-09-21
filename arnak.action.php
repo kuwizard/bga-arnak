@@ -134,6 +134,12 @@ class action_arnak extends APP_GameAction
     $this->game->planeCompass();
     self::ajaxResponse();
   }
+  public function uncoverIdol() {
+    self::setAjaxMode(); 
+    $choice = self::getArg("choice", AT_posint);
+    $this->game->uncoverIdol($choice);
+    self::ajaxResponse();
+  }
   public function idolBonus() {
     self::setAjaxMode();
     $bonusName = self::getArg("bonusName", AT_alphanum, true);

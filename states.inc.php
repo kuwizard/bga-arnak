@@ -126,7 +126,7 @@ $machinestates = array(
       "name" => "evalLocation",
       "type" => "game",
       "description" => clienttranslate('Receiving the site\'s bonus...'),
-      "transitions" => array("plane" => EVAL_PLANE, "evalDone" => CHECK_EXTRA_ACTION, "jewelDiscard" => MUST_DISCARD, "jewelDiscardShell" => MUST_DISCARD_SHELL)
+      "transitions" => array("plane" => EVAL_PLANE, "waitIdolSlot" => WAIT_IDOL_SLOT, "evalDone" => CHECK_EXTRA_ACTION, "jewelDiscard" => MUST_DISCARD, "jewelDiscardShell" => MUST_DISCARD_SHELL)
   ),
   EVAL_IDOL => array(
       "name" => "evalIdol",
@@ -173,6 +173,14 @@ $machinestates = array(
       "args" => "freeItemFallback",
       "type" => "activeplayer",
       "possibleactions" => array("buyItem", "playCard", "useAssistant", "useIdol", "useGuardPower", "planeCompass", "undo"),
+      "transitions" => array("main_action_done" => CHECK_EXTRA_ACTION)
+  ),
+  WAIT_IDOL_SLOT => array(
+      "name" => "waitIdolSlot",
+      "description" => clienttranslate('${actplayer} may uncover an idol slot'),
+      "descriptionmyturn" => clienttranslate('${you} may uncover an idol slot'),
+      "type" => "activeplayer",
+      "possibleactions" => array("playCard", "useAssistant", "useIdol", "useGuardPower", "uncoverIdol", "undo"),
       "transitions" => array("main_action_done" => CHECK_EXTRA_ACTION)
   ),
   IDOL_ASSISTANT => array(

@@ -52,6 +52,7 @@ define ("ART_SELECT_EXILED", 32);
 define ("MUST_DISCARD_SHELL", 33);
 define ("MAY_DISCARD_SHELL", 34);
 define ("CHECK_EXTRA_ACTION", 38);
+define ("WAIT_IDOL_SLOT", 39);
 
 define ("BOOT", 1);
 define ("SHIP", 2);
@@ -1677,6 +1678,7 @@ class arnak extends  Bga\GameFramework\Table
     }
     $mustDiscard = false;
     $buyFreeItem = false;
+    $idolSlotRemaining = false;
     foreach($gains as $type => $amt) {
       if ($type == "discardforjewel") {
         $mustDiscard = true;
@@ -1686,6 +1688,15 @@ class arnak extends  Bga\GameFramework\Table
       }
       else if ($type == "buyfreeitem") {
         $buyFreeItem = true;
+      }
+      else if($type == "idolback") {
+        $idolSlots = $this->sqlWrapper->getPlayerResources($playerId)["idol_slot"];
+        if ($idolSlots < 4) {
+          $this->moveIdol($playerId, 1);
+        }
+        else {
+          $idolSlotRemaining = true;
+        }
       }
       else {
         for ($i = 0; $i < $iters; $i++) {
@@ -1707,6 +1718,9 @@ class arnak extends  Bga\GameFramework\Table
       else {
         $this->gamestate->nextState("jewelDiscard");
       }
+    }
+    else if ($idolSlotRemaining) {
+      $this->gamestate->nextState("waitIdolSlot");
     }
     else {
       $this->setGameStateValue("art-active", -1);
@@ -1731,6 +1745,23 @@ class arnak extends  Bga\GameFramework\Table
     if ($siteId > -1) {
       $this->placeGuard($siteId);
     }
+  }
+
+  function uncoverIdol($option) {
+    $this->checkAction("uncoverIdol");
+    $playerId = $this->getActivePlayerId();
+    if ($option == 1) {
+      $this->gainResource("idol_slot", $playerId, 1);
+      $this->gainResource("idol", $playerId, 1);
+    }
+    else if ($option != 0) {
+      throw new BgaUserException("invalid uncoverIdol option");
+    }
+    $siteId = $this->getGameStateValue("guard-buffer");
+    if ($siteId > -1) {
+      $this->placeGuard($siteId);
+    }
+    $this->gamestate->nextState("main_action_done");
   }
 
   function idolExile($cardId) {
