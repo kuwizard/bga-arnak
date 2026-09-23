@@ -1163,6 +1163,7 @@ function (dojo, declare) {
       dojo.query(".art-exile-number")[0].innerHTML = this.artExile.size();
     },
     updateResearchTrack: function() {
+      var board = dojo.query(".arnak-board")[0];
       for (var i = 0; i <= 14; ++i) {
         var box = this.researchBoxes[this.gamedatas.bird_temple ? 0 : 1][i];
         var spaceObjects = [];
@@ -1172,7 +1173,7 @@ function (dojo, declare) {
             spaceObjects.push({type: "glass", player: playerId, rank: playerResearch.temple_rank});
           }
           if (playerResearch.research_book == i) {
-            spaceObjects.push({type: "book", player: playerId});
+            spaceObjects.push({type: "book", player: playerId, feathers: playerResearch.feathers});
           }
         }
         if (i == 14) {
@@ -1201,6 +1202,25 @@ function (dojo, declare) {
           if (toMove) {
             dojo.style(toMove, "left", x + "%");
             dojo.style(toMove, "top", y + "%");
+          }
+          if (s.type == "book") {
+            var featherDivs = dojo.query(".research-feathers-" + s.player);
+            for (var k = s.feathers; k < featherDivs.length; k++) {
+              this.fadeOutAndDestroy(featherDivs[k]);
+            }
+            for (var k = featherDivs.length; k < s.feathers; k++) {
+              var arrowDiv = dojo.create("div");
+              dojo.addClass(arrowDiv, "research-feathers-" + s.player);
+              dojo.addClass(arrowDiv, "feathers icon arrowhead");
+              dojo.place(arrowDiv, board);
+              featherDivs.push(arrowDiv);
+            }
+            var step = (s.feathers <= 2) ? 2 : (2/(s.feathers - 1));
+            var firstPos = (s.feathers <= 2) ? (2 - s.feathers) : 0;
+            for (var k = 0; k < s.feathers; k++) {
+              dojo.style(featherDivs[k], "left", (x + step*k + firstPos) + "%");
+              dojo.style(featherDivs[k], "top", (y + 0.1) + "%");
+            }
           }
         }
       }
@@ -3019,6 +3039,7 @@ function (dojo, declare) {
       dojo.subscribe("overcomeGuard", this, "notif_overcomeGuardian");
       dojo.subscribe("useGuard", this, "notif_useGuard");
       dojo.subscribe("research", this, "notif_research");
+      dojo.subscribe("feathers", this, "notif_feathers");
       dojo.subscribe("getTempleTile", this, "notif_getTempleTile");
       dojo.subscribe("removeResearchToken", this, "notif_removeResearchToken");
       dojo.subscribe("useAssistant", this, "notif_useAssistant");
@@ -3504,6 +3525,12 @@ function (dojo, declare) {
       if (a.rank != null) {
         playerResearch.temple_rank = a.rank;
       }
+      this.updateResearchTrack();
+    },
+    notif_feathers: function(notif) {
+      var a = notif.args;
+      var playerResearch = this.gamedatas.players[a.player_id].research;
+      playerResearch.feathers += a.amt;
       this.updateResearchTrack();
     },
     notif_getTempleTile: function(notif) {

@@ -456,6 +456,12 @@ class CardEffects {
         $game->gainGuardBack(intval($arg), $this->playerId);
         $this->gainCardResource("tablet", 1);
         break;
+      case Artifact::Obsedian_Feathers:
+        $this->gainCardResource("card", 1);
+        $feathers = $game->sqlWrapper->getFeathers($this->playerId);
+        $notif = ["msg" => clienttranslate('${player_name} puts an arrowhead on his book')];
+        $game->sqlWrapper->setFeathers($this->playerId, $feathers + 1, $notif);
+        break;
     }
     if( $artifact == Artifact::War_Mask ||
         $artifact == Artifact::Treasure_Chest ||
@@ -484,7 +490,8 @@ class CardEffects {
         $artifact == Artifact::Cursed_Runes ||
         $artifact == Artifact::Guardians_Maw ||
         $artifact == Artifact::Sistrum ||
-        $artifact == Artifact::Runechime ) {
+        $artifact == Artifact::Runechime ||
+        $artifact == Artifact::Obsedian_Feathers ) {
       $game->artDone();
     }
     else {

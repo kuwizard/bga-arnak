@@ -172,6 +172,8 @@ class arnak extends  Bga\GameFramework\Table
     $this->setGameStateInitialValue('research-curr-type', 0);
     $this->setGameStateInitialValue('research-statue-done', 0);
 
+    $this->sqlWrapper->initFeathers(array_keys($players));
+
     $this->initStat("player", "gained-coins", 0);
     $this->initStat("player", "gained-compass", 0);
     $this->initStat("player", "gained-tablet", 0);
@@ -455,12 +457,15 @@ class arnak extends  Bga\GameFramework\Table
     $current_player_id = $this->getCurrentPlayerId();
 
     $result['players'] = $this->sqlWrapper->getAllPlayers();
+    $feathers = $this->sqlWrapper->getAllFeathers();
     foreach ($this->loadPlayersBasicInfos() as $idPlayer => $infos) {
       $resources = &$result['players'][$idPlayer]["resources"];
       foreach ([BOOT, SHIP, CAR, PLANE] as $token) {
         $resources[$this->travelTokenTranslate($token)] = $resources[$token];
         unset($resources[$token]);
       }
+      $result['players'][$idPlayer]['research']['feathers'] = $feathers[$idPlayer];
+
       if ($idPlayer == $current_player_id) {
         $result['players'][$idPlayer]["hand"] = $this->sqlWrapper->getPublicCards($idPlayer, 'hand');
         $result['players'][$idPlayer]["earring"] = $this->sqlWrapper->getPublicCards($idPlayer, 'earring');
@@ -783,7 +788,8 @@ class arnak extends  Bga\GameFramework\Table
           $cardInfo == Artifact::Guiding_Stone ||
           $cardInfo == Artifact::Runes_of_the_Dead ||
           $cardInfo == Artifact::Ruby_Pedestal ||
-          $cardInfo == Artifact::Untainted_Ruby) {
+          $cardInfo == Artifact::Untainted_Ruby ||
+          $cardInfo == Artifact::Obsedian_Feathers ) {
         $clientArgs = false;
       }
       if ($clientArgs) {
@@ -1984,6 +1990,13 @@ class arnak extends  Bga\GameFramework\Table
     $notif = ["msg" => clienttranslate('${player_name} researches with his ${type}')];
     $this->sqlWrapper->setPlayerResearch($playerId, $researchType, $researchId, $rank, $notif);
 
+    $feathers = $this->sqlWrapper->getFeathers($playerId);
+    if ($feathers > 0 && $researchType == "book") {
+      $notif = ["msg" => clienttranslate('${player_name} removes arrowheads from his book')];
+      $this->sqlWrapper->setFeathers($playerId, 0, $notif);
+      $this->gainResource("arrowhead", $playerId, $feathers, array("component" => "research", "id" => $researchId));
+    }
+
     $this->setGameStateValue("special-research-done", 1);
     switch($stepBonus) {
       case "3compass":
@@ -2817,6 +2830,9 @@ class arnak extends  Bga\GameFramework\Table
 
       //Special 'Statue' research
       $this->setGameStateValue("research-statue-done", 1);
+
+      //Special 'Feathers' research
+      $this->sqlWrapper->initFeathers(array_keys($this->loadPlayersBasicInfos()));
     }
   }
 }
