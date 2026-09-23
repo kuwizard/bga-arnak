@@ -46,6 +46,14 @@
     pointer-events: none;
 }
 
+.feathers.icon.arrowhead {
+    position: absolute;
+    transform: scale(0.18);
+    transform-origin: top left;
+    transition: left 1s, top 1s;
+    z-index: 20;
+}
+
 .research-glass.blue {
     width: 177px; height: 224px;
     background: url('../img/icons_css_sprite.png') -10px -10px;

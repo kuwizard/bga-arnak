@@ -882,5 +882,33 @@ class SqlWrapper {
       $this->game->globals->set("effects-".$playerId, []);
     }
   }
+
+  public function getAllFeathers() {
+    return $this->game->globals->get("feathers");
+  }
+
+  public function getFeathers($playerId) {
+    return $this->game->globals->get("feathers")[$playerId];
+  }
+
+  public function setFeathers($playerId, $amt, $notif) {
+    $feathers = $this->game->globals->get("feathers");
+    $diff = $amt - $feathers[$playerId];
+    $feathers[$playerId] = $amt;
+    $this->game->globals->set("feathers", $feathers);
+    $this->game->notifyAllPlayers("feathers", $notif["msg"], array(
+      "player_name" => $this->game->loadPlayersBasicInfos()[$playerId]["player_name"],
+      "player_id" => $playerId,
+      "amt" => $diff
+    ));
+  }
+
+  public function initFeathers($players) {
+    $feathers = [];
+    foreach ($players as $player_id) {
+      $feathers[$player_id] = 0;
+    }
+    $this->game->globals->set("feathers", $feathers);
+  }
 }
 ?>
