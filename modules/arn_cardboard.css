@@ -582,9 +582,35 @@ For back boons
     display: inline-flex;
     flex-wrap: wrap;
 }
+.effects-wrap{
+    display: block;
+}
+
 .travel-icons-wrap .icon {
     transform: scale(0.4);
     margin: -20px -20px;
+}
+
+.effects-wrap {
+  display: block;
+}
+
+.effects-wrap .effect {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 5px;
+    margin: 5px;
+    height: 21px;
+    background-color: rgba(235, 255, 235, 0.25);
+    border-radius: 10px;
+}
+
+.effect.war-mask {
+  width: 77px
+}
+
+.effect.guardians-ocarina {
+  width: 86px
 }
 
 .temple-wrap {
