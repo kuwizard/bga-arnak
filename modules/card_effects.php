@@ -552,6 +552,10 @@ class CardEffects {
         $sites = JSON_DECODE($arg);
         $game->freeOvercome($sites[0]);
         break;
+      case Artifact::The_Golden_Wing:
+        $this->gainCardResource("coins", 3);
+        $game->sqlWrapper->setPlayerEffects($this->playerId, Effect::The_Golden_Wing);
+        break;
     }
     if( $artifact == Artifact::War_Mask ||
         $artifact == Artifact::Treasure_Chest ||
@@ -594,7 +598,8 @@ class CardEffects {
         $artifact == Artifact::Wings_of_AraAnu ||
         $artifact == Artifact::Ominous_Chalice ||
         $artifact == Artifact::Ominous_Medaillon ||
-        $artifact == Artifact::Ominous_Warpaint ) {
+        $artifact == Artifact::Ominous_Warpaint ||
+        $artifact == Artifact::The_Golden_Wing ) {
       $game->artDone();
     }
     else {

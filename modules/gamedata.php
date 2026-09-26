@@ -177,6 +177,7 @@ enum Basic: string {
 enum Effect: string {
   case War_Mask = "war-mask";
   case Guardians_Ocarina = "guardians-ocarina";
+  case The_Golden_Wing = "the-golden-wing";
 }
 
 class GameData {

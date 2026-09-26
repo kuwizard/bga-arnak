@@ -1249,12 +1249,17 @@ function (dojo, declare) {
         dojo.place(dojo.create("div", {class: "arrow", innerHTML: "➞"}), effectDiv);
         dojo.place(dojo.create("div", {class: "icon plane"}), effectDiv);
       }
-      if (effect == "war-mask") {
+      else if (effect == "war-mask") {
         dojo.place(dojo.create("div", {class: "icon archaeologist"}), effectDiv);
         dojo.place(dojo.create("div", {class: "icon guardian"}), effectDiv);
         dojo.place(dojo.create("div", {class: "arrow", innerHTML: "➞"}), effectDiv);
         dojo.place(dojo.create("div", {class: "icon fear"}), effectDiv);
         dojo.place(dojo.create("div", {class: "cross", innerHTML: "✖"}), effectDiv);
+      }
+      else if (effect == "the-golden-wing") {
+        dojo.place(dojo.create("div", {class: "icon coins"}), effectDiv);
+        dojo.place(dojo.create("div", {class: "arrow", innerHTML: "➞"}), effectDiv);
+        dojo.place(dojo.create("div", {class: "icon plane"}), effectDiv);
       }
       return effectDiv;
     },
@@ -2875,8 +2880,12 @@ function (dojo, declare) {
                 this.addActionButton("button_" + travelType + "_" + i, "<div class='icon " + travelType + "'></div>", callback, null, false, enabled ? "blue" : "gray");
               }
             }
-            var enabledPlane = args.resources["coins"] >= 2;
-            this.addActionButton("button_buy_plane", coinIcon + coinIcon + arrow + planeIcon, (evt) => {if(enabledPlane) this.buyPlane(evt);}, null, false, enabledPlane ? "blue" : "gray");
+            var planeCost = this.gamedatas.players[this.player_id].effects.includes("the-golden-wing") ? 1 : 2;
+            var enabledPlane = args.resources["coins"] >= planeCost;
+            var coinIcons = "";
+            for (var i = 0; i < planeCost; i++)
+              coinIcons += coinIcon;
+            this.addActionButton("button_buy_plane", coinIcons + arrow + planeIcon, (evt) => {if(enabledPlane) this.buyPlane(evt);}, null, false, enabledPlane ? "blue" : "gray");
             break;
           case 'mayTravel':
           case 'mustTravel':

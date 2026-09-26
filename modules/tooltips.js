@@ -31,7 +31,8 @@ class Tooltips {
     };
     this.effects = {
       "war-mask":          {varname: "Artifact_War_Mask",          description: _("Don't gain Fear cards from guardians this round.")},
-      "guardians-ocarina": {varname: "Artifact_Guardians_Ocarina", description: _("Each of your travel icons counts as a plane this round.")}
+      "guardians-ocarina": {varname: "Artifact_Guardians_Ocarina", description: _("Each of your travel icons counts as a plane this round.")},
+      "the-golden-wing":   {varname: "Artifact_The_Golden_Wing",   description: this.fsr(_("You may buy ${travel} for 1 coin this round."), {travel: this.travelIcons(["plane"])})}
     };
     for (var type of ["art", "item"]) {
       for (var card of Object.values(material["cards"][type])) {

@@ -831,7 +831,8 @@ class arnak extends  Bga\GameFramework\Table
           $cardInfo == Artifact::Grand_Tribute_Altar ||
           $cardInfo == Artifact::Footprints_of_Artan ||
           $cardInfo == Artifact::Fins_of_Telkal ||
-          $cardInfo == Artifact::Wings_of_AraAnu ) {
+          $cardInfo == Artifact::Wings_of_AraAnu ||
+          $cardInfo == Artifact::The_Golden_Wing ) {
         $clientArgs = false;
       }
       if ($clientArgs) {
@@ -1180,7 +1181,7 @@ class arnak extends  Bga\GameFramework\Table
     return false;
   }
 
-  function validPayment($playerId, $pay, &$resources) {
+  function validPayment($playerId, $pay, &$resources, $goldenwing) {
     $payment = NULL;
     switch($pay["type"]) {
       case "card":
@@ -1192,12 +1193,13 @@ class arnak extends  Bga\GameFramework\Table
         }
         break;
       case "buyplane":
-        if ($resources["coins"] < 2) {
+        $goldenwingCost = $goldenwing ? 1 : 2;
+        if ($resources["coins"] < $goldenwingCost) {
           throw new BgaUserException(clienttranslate("Not enough ").$this->resText("coins"));
         }
 
         $payment = ["payment" => [PLANE], "object" =>  NULL];
-        $resources["coins"] -= 2;
+        $resources["coins"] -= $goldenwingCost;
         break;
       case "assistant":
         $assNum = $pay["num"];
@@ -1234,15 +1236,23 @@ class arnak extends  Bga\GameFramework\Table
     return $payment;
   }
 
-  function spendPayment ($playerId, $pay) {
+  function spendPayment ($playerId, $pay, $goldenwing) {
     switch($pay["pay"]["type"]) {
       case "card":
         $notif = [["msg" => clienttranslate('${playerName} discards ${cardName} for travel symbols')]];
         $this->sqlWrapper->moveCard($pay["object"], $playerId, 'play', $notif);
         break;
       case "buyplane":
-        $this->gainResource("coins", $playerId, -2);
+        $this->gainResource("coins", $playerId, -($goldenwing ? 1 : 2));
         break;
+        $text = $goldenwing ?
+          clienttranslate('${player_name} buys a plane symbol for 2 coins') :
+          clienttranslate('${player_name} buys a plane symbol for 1 coin (The Golden Wing)');
+        $this->notifyAllPlayers("buyPlane", $text,
+        array(
+          "player_name" => $this->getActivePlayerName(),
+          "player_id" => $this->getActivePlayerId()
+        ));
       case "assistant":
         $this->sqlWrapper->changeAssistantUsed($pay["object"], true, clienttranslate('${player_name} uses his assistant for travel icons'));
         break;
@@ -1258,6 +1268,7 @@ class arnak extends  Bga\GameFramework\Table
   function payTravel($iconReqs, $payment) {
     $playerId = $this->getActivePlayerId();
     $ocarina = $this->effectActive($playerId, Effect::Guardians_Ocarina);
+    $goldenwing = $this->effectActive($playerId, Effect::The_Golden_Wing);
 
     $discountPayment = [];
     foreach ([BOOT, SHIP, CAR, PLANE] as $token) {
@@ -1278,7 +1289,7 @@ class arnak extends  Bga\GameFramework\Table
         }
 
         $resources = $currentPlayerResources;
-        $res = $this->validPayment($playerId, $pay, $resources);
+        $res = $this->validPayment($playerId, $pay, $resources, $goldenwing);
         if (!is_null($res)) {
           $choices = $this->usefulTravels($currentChoices["options"], $res["payment"], $ocarina);
 
@@ -1311,7 +1322,7 @@ class arnak extends  Bga\GameFramework\Table
     }
 
     foreach ($validPayments as $pay) {
-      $this->spendPayment($playerId, $pay);
+      $this->spendPayment($playerId, $pay, $goldenwing);
     }
 
     foreach ($currentChoices["options"] as $choice) {
