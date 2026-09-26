@@ -28,6 +28,19 @@ class Tooltips {
       "tablet": _("tablets"),
       "arrowhead": _("arrowheads")
     };
+    this.effects = {
+      "war-mask":          {varname: "Artifact_War_Mask",          description: _("Don't gain Fear cards from guardians this round.")},
+      "guardians-ocarina": {varname: "Artifact_Guardians_Ocarina", description: _("Each of your travel icons counts as a plane this round.")}
+    };
+    for (var type of ["art", "item"]) {
+      for (var card of Object.values(material["cards"][type])) {
+        for (var effect of Object.keys(this.effects)) {
+          if (this.effects[effect].varname == card["varname"]) {
+            this.effects[effect].name = card["name"];
+          }
+        }
+      }
+    }
 
     this.material = material;
     this.siteBoxes = siteBoxes;
@@ -69,7 +82,7 @@ class Tooltips {
 
       case "Artifact_Pathfinders_Sandals": return _("Relocate one of your placed archaeologists to a basecamp site and activate it.");
       case "Artifact_Pathfinders_Staff":   return _("Relocate one of your placed archaeologists to a basecamp or level 1 site and activate it.");
-      case "Artifact_War_Mask":            return _("Gain an arrowhead. Don't gain Fear cards from guardians this round.");
+      case "Artifact_War_Mask":            return _("Gain an arrowhead.") + " " + this.effects["war-mask"].description;
       case "Artifact_Treasure_Chest":      return _("Draw a card. Gain a coin.");
       case "Artifact_Ritual_Dagger":       return _("You may exile a card. Gain an arrowhead.");
 
@@ -81,7 +94,7 @@ class Tooltips {
 
       case "Artifact_Idol_of_Ara_Anu":     return _("Research or get a temple tile with a discount of 1 jewel.");
       case "Artifact_Inscribed_Blade":     return _("Research or get a temple tile with a discount of 1 arrowhead or 2 tablets.");
-      case "Artifact_Guardians_Ocarina":   return _("Return one of your placed archaeologists to your board. Each of your travel icons counts as a plane this round.");
+      case "Artifact_Guardians_Ocarina":   return _("Return one of your placed archaeologists to your board.") + " " + this.effects["guardians-ocarina"].description;
       case "Artifact_Tigerclaw_Hairpin":   return _("Exile a card and activate an unoccupied basecamp site");
       case "Artifact_War_Club":            return _("Overcome a guardian on a site with your archaeologist for free");
 
@@ -395,6 +408,9 @@ class Tooltips {
   }
   spareTravelIcons() {
     return "<h3>" + _("Travel symbols") + "</h3><div>" + _("These are travel symbol that can be used for your main action or a free action. They will vanish at the end of your turn.") + "</div>";
+  }
+  effect(effect) {
+    return "<h3>" + this.effects[effect].name + "</h3><div>" + this.effects[effect].description + "</div>";
   }
 
   // COPY PASTE DEFINITION OF TRANSLATION FUNCTION TO AVOID INFINITE LOOPS
