@@ -310,7 +310,6 @@
     color: red;
 }
 
-
 .effect .icon.plane {
     transform: scale(0.25);
     margin: -28px -28px -26px -28px;
@@ -326,4 +325,8 @@
     margin: -5px -3px -5px -0px;
 }
 
+.effect .icon.coins {
+    transform: scale(0.15);
+    margin: -47px -55px -52px -47px;
+}
 
