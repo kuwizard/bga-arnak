@@ -315,7 +315,72 @@ class arnak extends  Bga\GameFramework\Table
   function createCards() {
     $cards = [];
     if ($this->debugMode()) {
-      $cards = [
+      $cards = [];
+      if ($this->surpriseShipment()) {
+        $cards = [
+          Artifact::Charmers_Flute,
+          Artifact::Pathfinders_Mantle,
+          Artifact::Mirror_Stone ,
+          Artifact::Ruby_Pedestal,
+          Artifact::Totem_of_Trade,
+
+          Artifact::Waystones,
+          Artifact::Turquoise_Statue,
+          Artifact::Albaster_Statue,
+          Artifact::Untainted_Ruby,
+          Artifact::Sunstone_Amulet,
+
+          Artifact::Cursed_Runes,
+          Artifact::Guardians_Maw,
+          Artifact::Sistrum,
+          Artifact::Runechime,
+          Artifact::Obsedian_Feathers,
+
+          Artifact::Twinfaced_Oracle,
+          Artifact::Ritual_Incense,
+          Artifact::Stones_of_Mourning,
+          Artifact::Coins_of_Mourning,
+          Artifact::Beads_of_Mourning,
+
+          Artifact::Lesser_Tribute_Altar,
+          Artifact::Greater_Tribute_Altar,
+          Artifact::Grand_Tribute_Altar,
+          Artifact::Footprints_of_Artan,
+          Artifact::Fins_of_Telkal,
+
+          Artifact::Ominous_Chalice,
+          Artifact::Ominous_Medaillon,
+          Artifact::Ominous_Warpaint,
+          Artifact::Wings_of_AraAnu,
+          Artifact::The_Golden_Wing,
+
+          Item::Motorboat,
+          Item::Buggy,
+          Item::Glider,
+          Item::Digging_Knife,
+          Item::Metal_Detector,
+
+          Item::Hammer,
+          Item::Surveyors_Set,
+          Item::Stew_Pot,
+          Item::Kitten,
+          Item::Puppy,
+
+          Item::Shipping_Crate,
+          Item::Calendar,
+          Item::Rope_Ladder,
+          Item::Crossbow,
+          Item::Stone_Rubbing,
+
+          Item::Plaster_Casting,
+          Item::Thermometer,
+          Item::Llama,
+          Item::Fancy_Tea_Set,
+          Item::Idol_Research
+        ];
+      };
+
+      $cards = array_merge($cards, [
         Artifact::Guardians_Ocarina,
         Artifact::Decorated_Horn,
         Artifact::Sacred_Drum,
@@ -355,7 +420,7 @@ class arnak extends  Bga\GameFramework\Table
         Item::Horse,
         Item::Pack_Donkey,
         Item::Machete
-      ];
+      ]);
     }
     else {
       foreach (["art", "item"] as $type) {
@@ -371,11 +436,17 @@ class arnak extends  Bga\GameFramework\Table
   }
 
   function createSites() {
-    $bigLocationIds = array_keys($this->material["base"]["sites"]["big"]);
-    if ($this->surpriseShipment()) {
-      $bigLocationIds = array_merge($bigLocationIds, array_keys($this->material["surpriseShipment"]["sites"]["big"]));
+    $bigLocationIds = [];
+    if ($this->debugMode()) {
+      $bigLocationIds = [7, 8, 1, 2, 3, 4, 5, 6];
     }
-    shuffle($bigLocationIds);
+    else {
+      $bigLocationIds = array_keys($this->material["base"]["sites"]["big"]);
+      if ($this->surpriseShipment()) {
+        $bigLocationIds = array_merge($bigLocationIds, array_keys($this->material["surpriseShipment"]["sites"]["big"]));
+      }
+      shuffle($bigLocationIds);
+    }
     $this->sqlWrapper->createLocations($bigLocationIds, "big", true);
 
     $smallLocationIds = [];
