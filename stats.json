@@ -1,0 +1,270 @@
+{
+    "table": [],
+    "player": {
+        "score-research": {
+            "id": 10,
+            "name": "Score for research",
+            "type": "int"
+        },
+        "score-temple": {
+            "id": 11,
+            "name": "Score for temple",
+            "type": "int"
+        },
+        "score-cards": {
+            "id": 12,
+            "name": "Score for cards",
+            "type": "int"
+        },
+        "score-item": {
+            "id": 13,
+            "name": "Score for items",
+            "type": "int"
+        },
+        "score-art": {
+            "id": 14,
+            "name": "Score for artifacts",
+            "type": "int"
+        },
+        "score-fear": {
+            "id": 15,
+            "name": "Score for fear",
+            "type": "int"
+        },
+        "score-idols": {
+            "id": 16,
+            "name": "Score for idols",
+            "type": "int"
+        },
+        "score-guardians": {
+            "id": 17,
+            "name": "Score for guardians",
+            "type": "int"
+        },
+        "gained-coins": {
+            "id": 18,
+            "name": "Coins gained",
+            "type": "int"
+        },
+        "gained-compass": {
+            "id": 19,
+            "name": "Compasses gained",
+            "type": "int"
+        },
+        "gained-tablet": {
+            "id": 20,
+            "name": "Tablets gained",
+            "type": "int"
+        },
+        "gained-arrowhead": {
+            "id": 21,
+            "name": "Arrowheads gained",
+            "type": "int"
+        },
+        "gained-jewel": {
+            "id": 22,
+            "name": "Jewels gained",
+            "type": "int"
+        },
+        "gained-idol": {
+            "id": 23,
+            "name": "Idols gained",
+            "type": "int"
+        },
+        "idol-bonus": {
+            "id": 24,
+            "name": "Idol bonuses used",
+            "type": "int"
+        },
+        "idol-jewel": {
+            "id": 25,
+            "name": "Idol jewel bonuses used",
+            "type": "int"
+        },
+        "idol-arrowhead": {
+            "id": 26,
+            "name": "Idol arrowhead bonuses used",
+            "type": "int"
+        },
+        "idol-tablet": {
+            "id": 27,
+            "name": "Idol tablet bonuses used",
+            "type": "int"
+        },
+        "idol-coins": {
+            "id": 28,
+            "name": "Idol coin + compass bonuses used",
+            "type": "int"
+        },
+        "idol-card": {
+            "id": 29,
+            "name": "Idol card bonuses used",
+            "type": "int"
+        },
+        "gained-item": {
+            "id": 30,
+            "name": "Items gained",
+            "type": "int"
+        },
+        "gained-art": {
+            "id": 31,
+            "name": "Artifacts gained",
+            "type": "int"
+        },
+        "gained-card": {
+            "id": 32,
+            "name": "Cards gained",
+            "type": "int"
+        },
+        "gained-draw": {
+            "id": 33,
+            "name": "Cards drawn",
+            "type": "int"
+        },
+        "discarded": {
+            "id": 34,
+            "name": "Cards discarded",
+            "type": "int"
+        },
+        "played": {
+            "id": 35,
+            "name": "Cards played",
+            "type": "int"
+        },
+        "cost-art": {
+            "id": 36,
+            "name": "Total cost of artifacts",
+            "type": "int"
+        },
+        "cost-item": {
+            "id": 37,
+            "name": "Total cost of items",
+            "type": "int"
+        },
+        "guardians": {
+            "id": 38,
+            "name": "Guardians overcame",
+            "type": "int"
+        },
+        "guardians-1": {
+            "id": 39,
+            "name": "Guardians overcame in round 1",
+            "type": "int"
+        },
+        "guardians-2": {
+            "id": 40,
+            "name": "Guardians overcame in round 2",
+            "type": "int"
+        },
+        "guardians-3": {
+            "id": 41,
+            "name": "Guardians overcame in round 3",
+            "type": "int"
+        },
+        "guardians-4": {
+            "id": 42,
+            "name": "Guardians overcame in round 4",
+            "type": "int"
+        },
+        "guardians-5": {
+            "id": 43,
+            "name": "Guardians overcame in round 5",
+            "type": "int"
+        },
+        "sites-activated": {
+            "id": 44,
+            "name": "Total sites activated",
+            "type": "int"
+        },
+        "sites-activated-basic": {
+            "id": 45,
+            "name": "Basecamp sites activated",
+            "type": "int"
+        },
+        "sites-activated-small": {
+            "id": 46,
+            "name": "Level 1 sites activated",
+            "type": "int"
+        },
+        "sites-activated-big": {
+            "id": 47,
+            "name": "Level 2 sites activated",
+            "type": "int"
+        },
+        "sites-discovered": {
+            "id": 48,
+            "name": "Sites discovered",
+            "type": "int"
+        },
+        "sites-discovered-small": {
+            "id": 49,
+            "name": "Level 1 sites discovered",
+            "type": "int"
+        },
+        "sites-discovered-big": {
+            "id": 50,
+            "name": "Level 2 sites discovered",
+            "type": "int"
+        },
+        "tokens-used": {
+            "id": 51,
+            "name": "Research tokens used",
+            "type": "int"
+        },
+        "book-step": {
+            "id": 52,
+            "name": "Notebook steps",
+            "type": "int"
+        },
+        "glass-step": {
+            "id": 53,
+            "name": "Magnifying glass steps",
+            "type": "int"
+        },
+        "temple": {
+            "id": 54,
+            "name": "Temple tiles",
+            "type": "int"
+        },
+        "temple-bronze": {
+            "id": 55,
+            "name": "Bronze temple tiles",
+            "type": "int"
+        },
+        "temple-silver": {
+            "id": 56,
+            "name": "Silver temple tiles",
+            "type": "int"
+        },
+        "temple-gold": {
+            "id": 57,
+            "name": "Gold temple tiles",
+            "type": "int"
+        },
+        "assistant-activated": {
+            "id": 58,
+            "name": "Assistant activations",
+            "type": "int"
+        },
+        "assistant-activated-silver": {
+            "id": 59,
+            "name": "Silver assistant activations",
+            "type": "int"
+        },
+        "assistant-activated-gold": {
+            "id": 60,
+            "name": "Gold assistant activations",
+            "type": "int"
+        },
+        "exiled": {
+            "id": 61,
+            "name": "Cards exiled",
+            "type": "int"
+        },
+        "gained-fear": {
+            "id": 62,
+            "name": "Fear gained",
+            "type": "int"
+        }
+    }
+}

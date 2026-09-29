@@ -1,0 +1,16 @@
+{
+    "100": {
+        "name": "Board side",
+        "values": {
+            "1": {
+                "name": "The Bird Temple (standard)",
+                "tmdisplay": "The Bird Temple"
+            },
+            "2": {
+                "name": "The Snake Temple (advanced)",
+                "tmdisplay": "The Snake Temple"
+            }
+        },
+        "default": 1
+    }
+}
