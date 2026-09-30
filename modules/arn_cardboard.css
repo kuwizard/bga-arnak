@@ -55,6 +55,10 @@
     filter: drop-shadow(7px 13px 6px black);
 }
 
+/* Warning. A manual height offset of 15px have been applied to all sites pictures
+/* Pictures actually starts at 10/1345/1910/px
+/* TODO : normalize this, by refactoring site boxes*/
+
 .location.small.location-5 {
     width: 355px; height: 449px;
     background: url('../img/cardboard_css_sprite.jpg') -2235px -1360px;

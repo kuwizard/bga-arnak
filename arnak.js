@@ -145,12 +145,9 @@ function (dojo, declare) {
       this.remover = CardCounter(0);
       this.updateSupply();
 
-      if (gamedatas.bird_temple) {
-        this.dontPreloadImage('board-back.jpg');
-      }
-      else {
-        this.dontPreloadImage('board-front.jpg');
-      }
+      this.bga.images.dontPreloadImage(gamedatas.bird_temple ? 'board-back.jpg' : 'board-front.jpg');
+      if (gamedatas.surprise_shipment)
+        this.bga.images.preloadImages(['surprise_shipment/cards.jpg', 'surprise_shipment/sites.jpg']);
 
       var board = dojo.query(".arnak-board")[0];
       dojo.addClass(board, gamedatas.bird_temple ? "front" : "back");
