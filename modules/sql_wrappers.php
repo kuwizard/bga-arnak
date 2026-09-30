@@ -910,5 +910,17 @@ class SqlWrapper {
     }
     $this->game->globals->set("feathers", $feathers);
   }
+
+  public function setExtraAction() {
+    $this->game->globals->set("extraMainAction", true);
+  }
+
+  public function unsetExtraAction() {
+    $this->game->globals->set("extraMainAction", false);
+  }
+
+  public function extraAction() {
+    return $this->game->globals->get("extraMainAction");
+  }
 }
 ?>
