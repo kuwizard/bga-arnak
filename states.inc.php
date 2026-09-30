@@ -95,7 +95,7 @@ $machinestates = array(
       "type" => "activeplayer",
       "updateGameProgression" => true,
       "possibleactions" => array( "playCard", "buyItem", "buyArt", "research",  "digSite", "discoverSite", "overcome", "useAssistant", "useActionAssistant", "useIdol", "useGuardPower", "getTempleTile", "pass", "undo"),
-      "transitions" => array("siteEffect" => SITE_EFFECT, "discover" => EVAL_IDOL, "main_action_done" => AFTER_MAIN, "pass" => TURN_END, "turn_end" => NEXT_PLAYER, "research_bonus" => RESEARCH_BONUS, "assistantDiscard" => MUST_DISCARD_FREE, "mustTravel" => MUST_TRAVEL, "mayTravel" => MAY_TRAVEL, "cardExile" => MAY_EXILE, "artWaitArgs" => ART_WAIT_ARGS, "playArt" => ART_EFFECT, "buyItem" => BUY_ITEM, "buyArt" => BUY_ART, "jewelDiscardShell" => MUST_DISCARD_SHELL)
+      "transitions" => array("siteEffect" => SITE_EFFECT, "discover" => EVAL_IDOL, "main_action_done" => CHECK_EXTRA_ACTION, "pass" => TURN_END, "turn_end" => NEXT_PLAYER, "research_bonus" => RESEARCH_BONUS, "assistantDiscard" => MUST_DISCARD_FREE, "mustTravel" => MUST_TRAVEL, "mayTravel" => MAY_TRAVEL, "cardExile" => MAY_EXILE, "artWaitArgs" => ART_WAIT_ARGS, "playArt" => ART_EFFECT, "buyItem" => BUY_ITEM, "buyArt" => BUY_ART, "jewelDiscardShell" => MUST_DISCARD_SHELL)
       /* TODO: update remove turn end */ 
   ),
   MUST_TRAVEL => array(
@@ -104,7 +104,7 @@ $machinestates = array(
       "description" => clienttranslate('${actplayer} must travel to a site'),
       "descriptionmyturn" => clienttranslate('${you} must travel to a site'),
       "possibleactions" => array( "playCard", "digSite", "discoverSite", "useAssistant", "useIdol", "useGuardPower", "pass", "undo"),
-      "transitions" => array("siteEffect" => SITE_EFFECT, "discover" => EVAL_IDOL, "cancel" => AFTER_MAIN),
+      "transitions" => array("siteEffect" => SITE_EFFECT, "discover" => EVAL_IDOL, "cancel" => CHECK_EXTRA_ACTION),
   ),
   MAY_TRAVEL => array(
       "name" => "mayTravel",
@@ -112,7 +112,7 @@ $machinestates = array(
       "description" => clienttranslate('${actplayer} may travel to a site'),
       "descriptionmyturn" => clienttranslate('${you} may travel to a site'),
       "possibleactions" => array( "playCard", "digSite", "discoverSite", "useAssistant", "useIdol", "useGuardPower", "pass", "undo"),
-      "transitions" => array("siteEffect" => SITE_EFFECT, "discover" => EVAL_IDOL, "cancel" => AFTER_MAIN),
+      "transitions" => array("siteEffect" => SITE_EFFECT, "discover" => EVAL_IDOL, "cancel" => CHECK_EXTRA_ACTION),
   ),
   MAY_EXILE => array(
       "name" => "mayExile",
@@ -120,13 +120,13 @@ $machinestates = array(
       "description" => clienttranslate('${actplayer} may exile a card'),
       "descriptionmyturn" => clienttranslate('${you} may exile a card'),
       "possibleactions" => array("exile", "playCard", "useAssistant", "useIdol", "useGuardPower", "undo"),
-      "transitions" => array("exileDone" => AFTER_MAIN, "researchRemains" => RESEARCH_BONUS),
+      "transitions" => array("exileDone" => CHECK_EXTRA_ACTION, "researchRemains" => RESEARCH_BONUS),
   ),
   SITE_EFFECT => array(
       "name" => "evalLocation",
       "type" => "game",
       "description" => clienttranslate('Receiving the site\'s bonus...'),
-      "transitions" => array("plane" => EVAL_PLANE, "evalDone" => AFTER_MAIN, "jewelDiscard" => MUST_DISCARD, "jewelDiscardShell" => MUST_DISCARD_SHELL)
+      "transitions" => array("plane" => EVAL_PLANE, "evalDone" => CHECK_EXTRA_ACTION, "jewelDiscard" => MUST_DISCARD, "jewelDiscardShell" => MUST_DISCARD_SHELL)
   ),
   EVAL_IDOL => array(
       "name" => "evalIdol",
@@ -140,7 +140,7 @@ $machinestates = array(
       "descriptionmyturn" => clienttranslate('${you} must discard a card'),
       "type" => "activeplayer",
       "possibleactions" => array("discard", "playCard", "useAssistant", "useIdol", "useGuardPower", "undo"),
-      "transitions" => array("discard_done" => AFTER_MAIN)
+      "transitions" => array("discard_done" => CHECK_EXTRA_ACTION)
   ),
   MUST_DISCARD_SHELL => array(
       "name" => "mustDiscard",
@@ -156,7 +156,7 @@ $machinestates = array(
       "descriptionmyturn" => clienttranslate('${you} may discard a card'),
       "type" => "activeplayer",
       "possibleactions" => array("discard", "cancelShell", "playCard", "useAssistant", "useIdol", "useGuardPower", "undo"),
-      "transitions" => array("discard_done" => AFTER_MAIN)
+      "transitions" => array("discard_done" => CHECK_EXTRA_ACTION)
   ),
   MUST_DISCARD_FREE => array(
       "name" => "mustDiscardFree",
@@ -173,7 +173,7 @@ $machinestates = array(
       "args" => "freeItemFallback",
       "type" => "activeplayer",
       "possibleactions" => array("buyItem", "playCard", "useAssistant", "useIdol", "useGuardPower", "planeCompass", "undo"),
-      "transitions" => array("main_action_done" => AFTER_MAIN)
+      "transitions" => array("main_action_done" => CHECK_EXTRA_ACTION)
   ),
   IDOL_ASSISTANT => array(
       "name" => "idolUpgrade",
@@ -213,7 +213,7 @@ $machinestates = array(
       "descriptionmyturn" => clienttranslate('${you} must buy an artifact'),
       "type" => "activeplayer",
       "possibleactions" => array("", "playCard", "useAssistant", "useIdol", "useGuardPower", "buyArt", "cancelBuy", "undo"),
-      "transitions" => array("artWaitArgs" => ART_WAIT_ARGS, "playArt" => ART_EFFECT, "main_action_done" => AFTER_MAIN)
+      "transitions" => array("artWaitArgs" => ART_WAIT_ARGS, "playArt" => ART_EFFECT, "main_action_done" => CHECK_EXTRA_ACTION)
   ),
   BUY_ITEM => array(
       "name" => "buyItem",
@@ -221,7 +221,7 @@ $machinestates = array(
       "descriptionmyturn" => clienttranslate('${you} must buy an item'),
       "type" => "activeplayer",
       "possibleactions" => array("", "playCard", "useAssistant", "useIdol", "useGuardPower", "buyItem", "cancelBuy", "undo"),
-      "transitions" => array("main_action_done" => AFTER_MAIN)
+      "transitions" => array("main_action_done" => CHECK_EXTRA_ACTION)
   ),
   ART_WAIT_ARGS => array(
       "name" => "artWaitArgs",
@@ -230,7 +230,7 @@ $machinestates = array(
       "args" => "activeArt",
       "descriptionmyturn" => clienttranslate('${you} must evaluate artifact effect'),
       "possibleactions" => array("playCard", "useAssistant", "useIdol", "useGuardPower", "pass", "undo", "skipArt"),
-      "transitions" => array("playArt" => ART_EFFECT, "skipArt" => AFTER_MAIN)
+      "transitions" => array("playArt" => ART_EFFECT, "skipArt" => CHECK_EXTRA_ACTION)
   ),
   ART_EFFECT => array(
       "name" => "artEffect",
@@ -254,7 +254,7 @@ $machinestates = array(
       "args" => "activeAssArgs",
       "descriptionmyturn" => clienttranslate('${you} must activate an assistant'),
       "possibleactions" => array("playCard", "useAssistant", "useIdol", "useGuardPower", "undo"),
-      "transitions" => array("artDone" => ART_DONE, "assistantDiscard" => MUST_DISCARD, "artWaitArgs" => ART_WAIT_ARGS, "playArt" => ART_EFFECT, "main_action_done" => AFTER_MAIN)
+      "transitions" => array("artDone" => ART_DONE, "assistantDiscard" => MUST_DISCARD, "artWaitArgs" => ART_WAIT_ARGS, "playArt" => ART_EFFECT, "main_action_done" => CHECK_EXTRA_ACTION)
   ),
   ART_EARRING_SELECT_KEEP => array(
       "name" => "artEarringSelectKeep",
@@ -284,7 +284,7 @@ $machinestates = array(
   ART_DONE => array(
       "name" => "artDone",
       "type" => "game",
-      "transitions" => array("allDone" => AFTER_MAIN, "researchRemains" => RESEARCH_BONUS)
+      "transitions" => array("allDone" => CHECK_EXTRA_ACTION, "researchRemains" => RESEARCH_BONUS)
   ),
   RESEARCH_BONUS => array(
       "name" => "researchBonus",
@@ -293,7 +293,7 @@ $machinestates = array(
       "type" => "activeplayer",
       "args" => "researchLeft",
       "possibleactions" => array("exile", "gainAssistant", "ugpradeAssistant", "buyArt", "playCard", "useAssistant", "useIdol", "useGuardPower", "useResearchToken",  "undo"),
-      "transitions" => array("research_done" => AFTER_MAIN, "artWaitArgs" => ART_WAIT_ARGS, "playArt" => ART_EFFECT, "researchRemains" => RESEARCH_BONUS)
+      "transitions" => array("research_done" => CHECK_EXTRA_ACTION, "artWaitArgs" => ART_WAIT_ARGS, "playArt" => ART_EFFECT, "researchRemains" => RESEARCH_BONUS)
   ),
   AFTER_MAIN => array(
       "name" => "afterMain",

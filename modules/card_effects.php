@@ -520,6 +520,18 @@ class CardEffects {
       case Artifact::Grand_Tribute_Altar:
         $this->gainCardResource("jewel", 1);
         break;
+      case Artifact::Footprints_of_Artan:
+        $this->gainCardResource(CAR, 2);
+        $game->sqlWrapper->setExtraAction();
+        break;
+      case Artifact::Fins_of_Telkal:
+        $this->gainCardResource(SHIP, 2);
+        $game->sqlWrapper->setExtraAction();
+        break;
+      case Artifact::Wings_of_AraAnu:
+        $this->gainCardResource(PLANE, 2);
+        $game->sqlWrapper->setExtraAction();
+        break;
     }
     if( $artifact == Artifact::War_Mask ||
         $artifact == Artifact::Treasure_Chest ||
@@ -556,7 +568,10 @@ class CardEffects {
         $artifact == Artifact::Beads_of_Mourning ||
         $artifact == Artifact::Lesser_Tribute_Altar ||
         $artifact == Artifact::Greater_Tribute_Altar ||
-        $artifact == Artifact::Grand_Tribute_Altar ) {
+        $artifact == Artifact::Grand_Tribute_Altar ||
+        $artifact == Artifact::Footprints_of_Artan ||
+        $artifact == Artifact::Fins_of_Telkal ||
+        $artifact == Artifact::Wings_of_AraAnu ) {
       $game->artDone();
     }
     else {

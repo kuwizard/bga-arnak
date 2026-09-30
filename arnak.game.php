@@ -51,6 +51,7 @@ define ("ART_EARRING_SELECT_TOPDECK", 31);
 define ("ART_SELECT_EXILED", 32);
 define ("MUST_DISCARD_SHELL", 33);
 define ("MAY_DISCARD_SHELL", 34);
+define ("CHECK_EXTRA_ACTION", 38);
 
 define ("BOOT", 1);
 define ("SHIP", 2);
@@ -173,6 +174,7 @@ class arnak extends  Bga\GameFramework\Table
     $this->setGameStateInitialValue('research-statue-done', 0);
 
     $this->sqlWrapper->initFeathers(array_keys($players));
+    $this->sqlWrapper->unsetExtraAction();
 
     $this->initStat("player", "gained-coins", 0);
     $this->initStat("player", "gained-compass", 0);
@@ -826,7 +828,10 @@ class arnak extends  Bga\GameFramework\Table
           $cardInfo == Artifact::Coins_of_Mourning ||
           $cardInfo == Artifact::Lesser_Tribute_Altar ||
           $cardInfo == Artifact::Greater_Tribute_Altar ||
-          $cardInfo == Artifact::Grand_Tribute_Altar ) {
+          $cardInfo == Artifact::Grand_Tribute_Altar ||
+          $cardInfo == Artifact::Footprints_of_Artan ||
+          $cardInfo == Artifact::Fins_of_Telkal ||
+          $cardInfo == Artifact::Wings_of_AraAnu ) {
         $clientArgs = false;
       }
       if ($clientArgs) {
@@ -2875,6 +2880,9 @@ class arnak extends  Bga\GameFramework\Table
 
       //Special 'Feathers' research
       $this->sqlWrapper->initFeathers(array_keys($this->loadPlayersBasicInfos()));
+
+      //Extra action
+      $this->sqlWrapper->unsetExtraAction();
     }
   }
 }
