@@ -1,0 +1,16 @@
+/* Warning. A manual height offset of 15px have been applied to all sites pictures
+/* Pictures actually starts at 10px
+/* TODO : normalize this, by refactoring site boxes*/
+
+.location.small.location-11{
+    width: 355px; height: 449px;
+    background: url('../img/surprise_shipment/sites.jpg') -900px -25px;
+}
+.location.big.location-7 {
+    width: 425px; height: 485px;
+    background: url('../img/surprise_shipment/sites.jpg') -10px -25px;
+}
+.location.big.location-8 {
+    width: 425px; height: 485px;
+    background: url('../img/surprise_shipment/sites.jpg') -455px -25px;
+}
