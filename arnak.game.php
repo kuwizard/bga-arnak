@@ -710,7 +710,7 @@ class arnak extends  Bga\GameFramework\Table
     if (!$inhand) {
       $this->setGameStateValue("art-active", -1);
     }
-    (new CardEffects($this, $this->getActivePlayerId())) -> cardEffect($cardInfo, $cardId, $arg);
+    (new CardEffects($this, $this->getActivePlayerId())) -> cardEffect($cardInfo, $cardId, $arg, $inhand);
     $this->incStat(1, "played", $playerId);
   }
   function artDone() {
@@ -790,7 +790,8 @@ class arnak extends  Bga\GameFramework\Table
           $cardInfo == Artifact::Ruby_Pedestal ||
           $cardInfo == Artifact::Untainted_Ruby ||
           $cardInfo == Artifact::Obsedian_Feathers ||
-          $cardInfo == Artifact::Twinfaced_Oracle) {
+          $cardInfo == Artifact::Twinfaced_Oracle ||
+          $cardInfo == Artifact::Ritual_Incense ) {
         $clientArgs = false;
       }
       if ($clientArgs) {
