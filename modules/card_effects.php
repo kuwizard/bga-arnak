@@ -5,10 +5,10 @@ class CardEffects {
     $this->game = $game;
     $this->playerId = $playerId;
   }
-  public function cardEffect($card, $cardId, $arg = "") {
+  public function cardEffect($card, $cardId, $arg = "", $fromHand = false) {
     $this->activeCard = $cardId;
     if ($card->type() == "art") {
-      $this->artEffect($card, $arg);
+      $this->artEffect($card, $arg, $fromHand);
     }
     else if ($card->type() == "item") {
       $this->itemEffect($card, $arg);
@@ -21,7 +21,7 @@ class CardEffects {
   function gainCardResource($resName, $amt) {
     $this->game->gainResource($resName, $this->playerId, $amt, array("component" => "card", "arg" => $this->activeCard));
   }
-  function artEffect($artifact, $arg) {
+  function artEffect($artifact, $arg, $fromHand) {
     $game = $this->game;
     $game->gamestate->nextState("playArt");
 
@@ -465,6 +465,16 @@ class CardEffects {
       case Artifact::Twinfaced_Oracle:
         $game->drawCard($this->playerId, false);
         $game->drawCard($this->playerId, true);
+        break;
+      case Artifact::Ritual_Incense:
+        $exileForGoldAssistant = $fromHand && (intval($arg) > 0);
+        $game->drawCard($this->playerId, false);
+        $game->setGameStateValue("art-active", $artifact->value);
+        $game->setGameStateValue("art-active-assistant-gold", $exileForGoldAssistant ? 1 : 0);
+        if ($exileForGoldAssistant) {
+          $game->exile($this->activeCard);
+        }
+        $game->gamestate->nextstate("activateAss");
         break;
     }
     if( $artifact == Artifact::War_Mask ||

@@ -1787,6 +1787,9 @@ function (dojo, declare) {
         case "Artifact_Runechime":
           this.setClientState("getBoonBack", {descriptionmyturn: _("You may get back a guardian boon"), args: this.stateArgs.get()});
           break;
+        case "Artifact_Ritual_Incense":
+          this.setClientState("exileForGoldAss", {descriptionmyturn: _("You can exile this card for gold assistant power"), args: this.stateArgs.get()});
+          break;
         default:
           stateSet = false;
       }
@@ -2903,6 +2906,10 @@ function (dojo, declare) {
             this.addActionButton("get_fear", _("Get Fear back"), this.answerBoolFn(true));
             this.addActionButton("dont_get_fear_back", _("Do not get Fear back"), this.answerBoolFn(false));
             break;
+          case "exileForGoldAss":
+            this.addActionButton("exile_card", _("Exile Card"), this.answerBoolFn(true));
+            this.addActionButton("dont_exile_card", _("Do not Exile Card"), this.answerBoolFn(false));
+          break;
         }
         if (this.last_server_state.name == "artWaitArgs" && !["exileForCard", "cardUpgrade"].includes(stateName)) {
           this.addActionButton("button_skip_art", _("Skip artifact effect"), "skipArt", null, false, "red");
