@@ -1141,6 +1141,32 @@ class arnak extends  Bga\GameFramework\Table
   function idolBonus($bonusName) {
     $this->checkAction("useIdol");
     $playerId = $this->getActivePlayerId();
+
+    if ($this->debugMode()) {
+      
+      // $this->gainResource("idol_slot", $playerId, -1);
+      // $this->gainResource("idol", $playerId, -1);
+      // $this->gainResource("idol_slot", $playerId, 1);
+      // $this->gainResource("idol", $playerId, 1);
+      // return;
+      
+      
+      // $id = $this->sqlWrapper->getCardId("item", 1);
+      // $id = $this->sqlWrapper->getCardId("item", 50);
+
+      //debug
+      $id = $this->sqlWrapper->getCardId("art", 54);
+      $card = $this->sqlWrapper->getCardFromId($id);
+      $this->sqlWrapper->moveCard($card, $playerId, 'hand', [["msg" => ""]]);
+      return;
+
+      // $notif = [["msg" => ""]];
+      // $this->sqlWrapper->moveCards($playerId, 'play', 'deck', $notif);
+      // $this->sqlWrapper->moveCards($playerId, 'deck', 'hand', $notif);
+      // $this->sqlWrapper->moveCards($playerId, 'hand', 'play', $notif);
+      // return;
+    }
+
     $this->moveIdol($playerId, -1);
     $source = array("component" => "idol", "type" => $bonusName);
     $this->idolSlotEffect($bonusName, $playerId, $source);
@@ -2480,7 +2506,7 @@ class arnak extends  Bga\GameFramework\Table
     }
     $this->sqlWrapper->resetPlayerEffects();
 
-    if (intval($this->getGameStateValue("round")) >= "5") {
+    if (intval($this->getGameStateValue("round")) >= (($this->debugMode())? "2" : "5")) {
       $this->gameEnd();
       return;
 
