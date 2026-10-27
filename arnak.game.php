@@ -424,11 +424,22 @@ class arnak extends  Bga\GameFramework\Table
     }
     else {
       foreach (["art", "item"] as $type) {
-        $typeCards = $this->subsetCards("base", $type);
+        $typeCards = [];
+        $cardsBase = $this->subsetCards("base", $type);
+        shuffle($cardsBase);
+        $cardsExp = [];
         if ($this->surpriseShipment()) {
-          $typeCards = array_merge($typeCards, $this->subsetCards("surpriseShipment", $type));
+          $cardsExp = $this->subsetCards("surpriseShipment", $type);
         }
+        $numBaseCardsAtStart = count($cardsBase) - floor(count($cardsBase) * $this->hackDistribution()/100);
+        for ($i = 0; $i < $numBaseCardsAtStart; $i++) {
+          array_push($typeCards, $cardsBase[$i]);
+        }
+        $typeCards = array_merge($typeCards, $cardsExp);
         shuffle($typeCards);
+        for ($i = $numBaseCardsAtStart; $i < count($cardsBase); $i++) {
+          array_push($typeCards, $cardsBase[$i]);
+        }
         $cards = array_merge($cards, $typeCards);
       }
     }
@@ -686,6 +697,10 @@ class arnak extends  Bga\GameFramework\Table
 
   function redMoonStaff() {
     return $this->bga->tableOptions->get(110) == 1;
+  }
+
+  function hackDistribution() {
+    return $this->bga->tableOptions->get(130);
   }
 
   function staffPosition() {

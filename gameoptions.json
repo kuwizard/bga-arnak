@@ -43,5 +43,29 @@
           }
         ],
         "default": 0
+    },
+    "130": {
+        "level": "additional",
+        "name": "Hack : Expansion cards distribution",
+        "level": "additional",
+        "values": {
+            "0": {
+                "name": "Fair random",
+                "tmdisplay": "Fair random"
+            },
+            "50": {
+                "name": "In first half of supply",
+                "tmdisplay": "In first half of supply"
+            },
+            "75": {
+                "name": "In first quarter of supply",
+                "tmdisplay": "In first quarter of supply"
+            },
+            "100": {
+                "name": "All at start",
+                "tmdisplay": "All at start"
+            }
+        },
+        "default": 0
     }
 }
