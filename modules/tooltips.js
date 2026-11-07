@@ -26,7 +26,8 @@ class Tooltips {
       "coins": _("coins"),
       "compass": _("compasses"),
       "tablet": _("tablets"),
-      "arrowhead": _("arrowheads")
+      "arrowhead": _("arrowheads"),
+      "fear": _("fear cards")
     };
     this.effects = {
       "war-mask":          {varname: "Artifact_War_Mask",          description: _("Don't gain Fear cards from guardians this round.")},
@@ -74,103 +75,179 @@ class Tooltips {
   cardEffect(type, num) {
     var cardName = this.material["cards"][type][num]["varname"];
     switch (cardName) {
-      case "Basic_Funding_Ship":           return _("Gain 1 coin as a free action");
-      case "Basic_Funding_Car":            return _("Gain 1 coin as a free action");
-      case "Basic_Explore_Ship":           return _("Gain 1 compass as a free action");
-      case "Basic_Explore_Car":            return _("Gain 1 compass as a free action");
-      case "Basic_Fear":                   return _("This card cannot be played and doesn't have any effect.");
+      case "Basic_Funding_Ship":             return _("Gain 1 coin as a free action");
+      case "Basic_Funding_Car":              return _("Gain 1 coin as a free action");
+      case "Basic_Explore_Ship":             return _("Gain 1 compass as a free action");
+      case "Basic_Explore_Car":              return _("Gain 1 compass as a free action");
+      case "Basic_Fear":                     return _("This card cannot be played and doesn't have any effect.");
 
-      case "Artifact_Pathfinders_Sandals": return _("Relocate one of your placed archaeologists to a basecamp site and activate it.");
-      case "Artifact_Pathfinders_Staff":   return _("Relocate one of your placed archaeologists to a basecamp or level 1 site and activate it.");
-      case "Artifact_War_Mask":            return _("Gain an arrowhead.") + " " + this.effects["war-mask"].description;
-      case "Artifact_Treasure_Chest":      return _("Draw a card. Gain a coin.");
-      case "Artifact_Ritual_Dagger":       return _("You may exile a card. Gain an arrowhead.");
+      case "Artifact_Pathfinders_Sandals":   return _("Relocate one of your placed archaeologists to a basecamp site and activate it.");
+      case "Artifact_Pathfinders_Staff":     return _("Relocate one of your placed archaeologists to a basecamp or level 1 site and activate it.");
+      case "Artifact_War_Mask":              return _("Gain an arrowhead.") + " " + this.effects["war-mask"].description;
+      case "Artifact_Treasure_Chest":        return _("Draw a card. Gain a coin.");
+      case "Artifact_Ritual_Dagger":         return _("You may exile a card. Gain an arrowhead.");
 
-      case "Artifact_Crystal_Earring":     return _("Draw up to 3 cards and keep 1. You may return 1 of them to the top of your deck. Discard the rest. (You first decide how many cards to draw, then draw that many cards)");
-      case "Artifact_Mortar":              return _("You may exile a card. Gain 2 coins.");
-      case "Artifact_Serpents_Gold":       return _("Gain a fear and 4 coins.");
-      case "Artifact_Serpent_Idol":        return _("Gain a fear and a jewel.");
-      case "Artifact_Monkey_Medallion":    return _("Gain an item from the supply for free and place it on the top of your deck.");
+      case "Artifact_Crystal_Earring":       return _("Draw up to 3 cards and keep 1. You may return 1 of them to the top of your deck. Discard the rest. (You first decide how many cards to draw, then draw that many cards)");
+      case "Artifact_Mortar":                return _("You may exile a card. Gain 2 coins.");
+      case "Artifact_Serpents_Gold":         return _("Gain a fear and 4 coins.");
+      case "Artifact_Serpent_Idol":          return _("Gain a fear and a jewel.");
+      case "Artifact_Monkey_Medallion":      return _("Gain an item from the supply for free and place it on the top of your deck.");
 
-      case "Artifact_Idol_of_Ara_Anu":     return _("Research or get a temple tile with a discount of 1 jewel.");
-      case "Artifact_Inscribed_Blade":     return _("Research or get a temple tile with a discount of 1 arrowhead or 2 tablets.");
-      case "Artifact_Guardians_Ocarina":   return _("Return one of your placed archaeologists to your board.") + " " + this.effects["guardians-ocarina"].description;
-      case "Artifact_Tigerclaw_Hairpin":   return _("Exile a card and activate an unoccupied basecamp site");
-      case "Artifact_War_Club":            return _("Overcome a guardian on a site with your archaeologist for free");
+      case "Artifact_Idol_of_Ara_Anu":       return _("Research or get a temple tile with a discount of 1 jewel.");
+      case "Artifact_Inscribed_Blade":       return _("Research or get a temple tile with a discount of 1 arrowhead or 2 tablets.");
+      case "Artifact_Guardians_Ocarina":     return _("Return one of your placed archaeologists to your board.") + " " + this.effects["guardians-ocarina"].description;
+      case "Artifact_Tigerclaw_Hairpin":     return _("Exile a card and activate an unoccupied basecamp site");
+      case "Artifact_War_Club":              return _("Overcome a guardian on a site with your archaeologist for free");
 
-      case "Artifact_Sundial":             return _("Gain 2 tablets or pass to gain a jewel.");
-      case "Artifact_Traders_Scales":      return _("Upgrade a resource and gain 3 coins.");
-      case "Artifact_Hunting_Arrows":      return _("Gain 1 fear and 2 arrowheads.");
-      case "Artifact_Coconut_Flask":       return _("Gain 2 coins and use the effect on the silver side of one assistant available on the supply board.");
-      case "Artifact_Cleansing_Cauldron":  return _("Draw a card. Then, you may exile a card.");
+      case "Artifact_Sundial":               return _("Gain 2 tablets or pass to gain a jewel.");
+      case "Artifact_Traders_Scales":        return _("Upgrade a resource and gain 3 coins.");
+      case "Artifact_Hunting_Arrows":        return _("Gain 1 fear and 2 arrowheads.");
+      case "Artifact_Coconut_Flask":         return _("Gain 2 coins and use the effect on the silver side of one assistant available on the supply board.");
+      case "Artifact_Cleansing_Cauldron":    return _("Draw a card. Then, you may exile a card.");
 
-      case "Artifact_Ancient_Wine":        return _("Gain 1 coin and use the effect on the gold side of one assistant available on the supply board.");
-      case "Artifact_Decorated_Horn":      return _("Exchange one of your assistants with one available on the supply board. The new one is the same level and refreshed.");
-      case "Artifact_Ornate_Hammer":       return _("Exile the rightmost item card in the card row. Gain any item for free from exile to the bottom of your deck.");
-      case "Artifact_Star_Charts":         return _("Pay a coin to activate any 2 different basecamp sites.");
-      case "Artifact_Stone_Jar":           return _("Draw a card.");
+      case "Artifact_Ancient_Wine":          return _("Gain 1 coin and use the effect on the gold side of one assistant available on the supply board.");
+      case "Artifact_Decorated_Horn":        return _("Exchange one of your assistants with one available on the supply board. The new one is the same level and refreshed.");
+      case "Artifact_Ornate_Hammer":         return _("Exile the rightmost item card in the card row. Gain any item for free from exile to the bottom of your deck.");
+      case "Artifact_Star_Charts":           return _("Pay a coin to activate any 2 different basecamp sites.");
+      case "Artifact_Stone_Jar":             return _("Draw a card.");
 
-      case "Artifact_Passage_Shell":       return _("Travel to a basecamp site for free. You may activate it twice instead of once.");
-      case "Artifact_Ceremonial_Rattle":   return _("Refresh one of your exhausted assistants.");
-      case "Artifact_Sacred_Drum":         return _("Discard another card to refresh both your assistants.");
-      case "Artifact_Traders_Coins":       return _("Upgrade a resource and gain 2 coins");
-      case "Artifact_Stone_Key":           return _("Move one of your idols on your player board from a slot back into your supply crates.");
+      case "Artifact_Passage_Shell":         return _("Travel to a basecamp site for free. You may activate it twice instead of once.");
+      case "Artifact_Ceremonial_Rattle":     return _("Refresh one of your exhausted assistants.");
+      case "Artifact_Sacred_Drum":           return _("Discard another card to refresh both your assistants.");
+      case "Artifact_Traders_Coins":         return _("Upgrade a resource and gain 2 coins");
+      case "Artifact_Stone_Key":             return _("Move one of your idols on your player board from a slot back into your supply crates.");
 
-      case "Artifact_Obsidian_Earring":    return _("Draw up to 2 cards from the bottom of your deck. Keep 1, discard the other.");
-      case "Artifact_Guiding_Stone":       return _("Reveal the top tile of the level 1 stack, activate it, then put it on the bottom.");
-      case "Artifact_Guiding_Skull":       return _("Pay a compass to reveal the top tile of the level 2 stack, activate it, then put it on the bottom.");
-      case "Artifact_Runes_of_the_Dead":   return _("Gain a fear, a coin and 3 tablets.");
-      case "Artifact_Guardians_Crown":     return _("Move a guardian from a site you occupy to an unoccupied basecamp or level 1 site with no guardians. Activate that site.")
+      case "Artifact_Obsidian_Earring":      return _("Draw up to 2 cards from the bottom of your deck. Keep 1, discard the other.");
+      case "Artifact_Guiding_Stone":         return _("Reveal the top tile of the level 1 stack, activate it, then put it on the bottom.");
+      case "Artifact_Guiding_Skull":         return _("Pay a compass to reveal the top tile of the level 2 stack, activate it, then put it on the bottom.");
+      case "Artifact_Runes_of_the_Dead":     return _("Gain a fear, a coin and 3 tablets.");
+      case "Artifact_Guardians_Crown":       return _("Move a guardian from a site you occupy to an unoccupied basecamp or level 1 site with no guardians. Activate that site.")
 
-      case "Item_Sea_Turtle":              return _("Draw a card, then explore or dig at a site with a discount of 1 ship.");
-      case "Item_Ostrich":                 return _("Draw a card, then explore or dig at a site with a discount of 1 car.");
-      case "Item_Pack_Donkey":             return _("Draw 2 cards.");
-      case "Item_Horse":                   return _("Draw a card, gain a coin and a compass.");
-      case "Item_Steam_Boat":              return _("Gain 2 compasses as a free action.");
+      case "Artifact_Charmers_Flute":        return _("Refresh one of your exhausted assistants or activate a level 1 site accupied by a different player.");
+      case "Artifact_Pathfinders_Mantle":    return _("Relocate one of your placed archaeologists to a level 1 or level 2 site and activate it.");
+      case "Artifact_Mirror_Stone":          return _("Activate an occupied basecamp or level 1 site.");
+      case "Artifact_Ruby_Pedestal":         return _("Remove one of your slotted idol from the game to gain 1 jewel.");
+      case "Artifact_Totem_of_Trade":        return _("Upgrade 2 resources.");
 
-      case "Item_Automobile":              return _("Gain 2 compasses as a free action.");
-      case "Item_Sturdy_Boots":            return _("Gain a compass, then explore or dig at a site with a discount of 2 boots.");
-      case "Item_Gold_Pan":                return _("Gain 2 coins as a free action.");
-      case "Item_Trowel":                  return _("Pay a compass to gain a jewel.");
-      case "Item_Pickaxe":                 return _("Pay a compass to gain a tablet and an arrowhead.");
+      case "Artifact_Waystones":             return _("Swap 2 level 1 sites on the map. Activate one of them.");
+      case "Artifact_Turquoise_Statue":      return _("Research with a discount of 1 arrowhead. Then if you choose the magnifying glass exile 1 card, otherwise draw a card.");
+      case "Artifact_Albaster_Statue":       return _("Research with a discount of 2 tablets. Then if you choose the magnifying glass exile 1 card, otherwise draw a card.");
+      case "Artifact_Untainted_Ruby":        return _("If you have no fear in your play area, gain 1 jewel.");
+      case "Artifact_Sunstone_Amulet":       return _("Buy an artifact with a discount of 3 compasses. Put the artifact into your hand without resolving the effect.");
 
-      case "Item_Hot_Air_Balloon":         return _("Exile this card to explore or dig at a site with a discount of 1 plane - if discovering a new site, you also have a discount of 3 compasses.");
-      case "Item_Aeroplane":               return _("Explore or dig at a site with a discount of 1 plane - if discovering a new site, you also have a discount of 2 compasses.");
-      case "Item_Journal":                 return _("Exile this card to research with your notebook token for free (remember, your notebook can never be above the magnifying glass on the research track).");
-      case "Item_Parrot":                  return _("Discard another card to gain a jewel.");
-      case "Item_Watch":                   return _("Gain 2 coins as a free action, or pass to gain 3 coins.");
+      case "Artifact_Cursed_Runes":          return _("Gain 2 tablets. You may take a fear from your play area into your hand.");
+      case "Artifact_Guardians_Maw":         return _("Flip a guardian down to gain 2 arrowheads.");
+      case "Artifact_Sistrum":               return _("Gain an arrowhead and flip a guardian up.");
+      case "Artifact_Runechime":             return _("Gain a tablet flip a guardian up.");
+      case "Artifact_Obsedian_Feathers":     return _("Draw a card. Place an arrowhead on your notebook. When you research with your notebook, gain these arrowheads afterwards.");
 
-      case "Item_Army_Knife":              return _("Choose two different options: exile a card, gain a coin, gain a compass or gain a tablet");
-      case "Item_Binoculars":              return _("Activate any level 1 site");
-      case "Item_Tent":                    return _("Activate a site you occupy. If it is a level 2 site, you must first pay 2 compasses.");
-      case "Item_Fishing_Rod":             return _("Buy an item with a discount of 3 coins. Include the top card of the item deck.");
-      case "Item_Precision_Compass":       return _("Buy an artifact with a discount of 3 compasses. Include the top card of the artifact deck.");
+      case "Artifact_Twin_faced_Oracle":     return _("Draw a card and draw a card from the bottom of your deck.");
+      case "Artifact_Ritual_Incense":        return _("Draw a card and use the effect on the silver side of one assistant available on the supply board or if you play this from your hand you may exile it to use the gold side instead.");
+      case "Artifact_Stones_of_Mourning":    return _("Gain a fear to your hand. Gain a tablet for each fear in your hand and plat area, up to 3.");
+      case "Artifact_Coins_of_Mourning":     return _("Gain a fear to your hand. Gain a coin for each fear in your hand and plat area, up to 3.");
+      case "Artifact_Beads_of_Mourning":     return _("Gain a fear to your hand. Upgrade a resource for each fear in your hand and plat area, up to 3.");
 
-      case "Item_Bow_and_Arrows":          return _("Gain a compass for each guardian on sites you occupy and each guardian you have overcome, up to 3.");
-      case "Item_Carrier_Pigeon":          return _("Gain 2 tablets as a free action.");
-      case "Item_Whip":                    return _("Exile this card to buy an artifact with a discount of 4 compasses.");
-      case "Item_Rough_Map":               return _("Exile this card to gain 3 compasses.");
-      case "Item_Airdrop":                 return _("Exile this card to gain an item from the general supply to your hand.");
+      case "Artifact_Lesser_Tribute_Altar":  return _("Draw a card from the bottom of your deck.");
+      case "Artifact_Greater_Tribute_Altar": return _("Gain an arrowhead.");
+      case "Artifact_Grand_Tribute_Altar":   return _("Gain a jewel.");
+      case "Artifact_Footprints_of_Artan":   return this.fsr(_("Gain ${travel}. "), {travel: this.travelIcons(["car", "car"])}) + _("Take an additional main action this turn.");
+      case "Artifact_Fins_of_Telkal":        return this.fsr(_("Gain ${travel}. "), {travel: this.travelIcons(["ship", "ship"])}) + _("Take an additional main action this turn.");
 
-      case "Item_Flask":                   return _("Exile this card to draw 3 cards.");
-      case "Item_Machete":                 return _("Exile a card and gain 2 compasses");
-      case "Item_Torch":                   return _("Exile a card and gain 1 tablet");
-      case "Item_Large_Backpack":          return _("Gain a coin and draw a card from the bottom of your deck.");
-      case "Item_Rope":                    return _("Discard another card to draw 2 cards;");
+      case "Artifact_Ominous_Chalice":       return _("Gain a coin and upgrade a resource.");
+      case "Artifact_Ominous_Medaillon":     return _("Buy an item for free.");
+      case "Artifact_Ominous_Warpaint":      return _("Overcome a guardian on a site with your archaeologist for free");
+      case "Artifact_Wings_of_Ara_Anu":      return this.fsr(_("Gain ${travel}. "), {travel: this.travelIcons(["plane", "plane"])}) + _("Take an additional main action this turn.");
+      case "Artifact_The_Golden_Wing":       return _("Gain 3 coins.") + " " + this.effects["the-golden-wing"].description;
 
-      case "Item_Revolver":                return _("Pay 1 compass to overcome a guardian for free on a site with your archaeologist.");
-      case "Item_Hat":                     return _("Gain a coin and a compass as a free action.");
-      case "Item_Bear_Trap":               return _("Exile this card to overcome a guardian for free on a site not occupied by any other player (the site can be occupied by you)");
-      case "Item_Grappling_Hook":          return _("Discard another card to draw a card. Then, you may exile a card.");
-      case "Item_Lantern":                 return _("Activate any basecamp site.");
+      case "Item_Sea_Turtle":                return _("Draw a card, then explore or dig at a site with a discount of 1 ship.");
+      case "Item_Ostrich":                   return _("Draw a card, then explore or dig at a site with a discount of 1 car.");
+      case "Item_Pack_Donkey":               return _("Draw 2 cards.");
+      case "Item_Horse":                     return _("Draw a card, gain a coin and a compass.");
+      case "Item_Steam_Boat":                return _("Gain 2 compasses as a free action.");
 
-      case "Item_Dog":                     return _("Gain a compass. Activate any unoccupied basecamp site.");
-      case "Item_Brush":                   return _("Gain a compass for each idol you have, up to 3. Both your free idols and idols in idol slots count.");
-      case "Item_Axe":                     return _("You may exile a card. Gain compass.");
-      case "Item_Chronometer":             return _("Gain a coin and a compass as a free action OR pass to gain 3 compasses.");
-      case "Item_Theodolite":              return _("Gain a coin. Gain a compass for each of your archaeologists already placed on the board.");
-      default:                             return "(missing tooltip)";
+      case "Item_Automobile":                return _("Gain 2 compasses as a free action.");
+      case "Item_Sturdy_Boots":              return _("Gain a compass, then explore or dig at a site with a discount of 2 boots.");
+      case "Item_Gold_Pan":                  return _("Gain 2 coins as a free action.");
+      case "Item_Trowel":                    return _("Pay a compass to gain a jewel.");
+      case "Item_Pickaxe":                   return _("Pay a compass to gain a tablet and an arrowhead.");
+
+      case "Item_Hot_Air_Balloon":           return _("Exile this card to explore or dig at a site with a discount of 1 plane - if discovering a new site, you also have a discount of 3 compasses.");
+      case "Item_Aeroplane":                 return _("Explore or dig at a site with a discount of 1 plane - if discovering a new site, you also have a discount of 2 compasses.");
+      case "Item_Journal":                   return _("Exile this card to research with your notebook token for free (remember, your notebook can never be above the magnifying glass on the research track).");
+      case "Item_Parrot":                    return _("Discard another card to gain a jewel.");
+      case "Item_Watch":                     return _("Gain 2 coins as a free action, or pass to gain 3 coins.");
+
+      case "Item_Army_Knife":                return _("Choose two different options: exile a card, gain a coin, gain a compass or gain a tablet");
+      case "Item_Binoculars":                return _("Activate any level 1 site");
+      case "Item_Tent":                      return _("Activate a site you occupy. If it is a level 2 site, you must first pay 2 compasses.");
+      case "Item_Fishing_Rod":               return _("Buy an item with a discount of 3 coins. Include the top card of the item deck.");
+      case "Item_Precision_Compass":         return _("Buy an artifact with a discount of 3 compasses. Include the top card of the artifact deck.");
+
+      case "Item_Bow_and_Arrows":            return _("Gain a compass for each guardian on sites you occupy and each guardian you have overcome, up to 3.");
+      case "Item_Carrier_Pigeon":            return _("Gain 2 tablets as a free action.");
+      case "Item_Whip":                      return _("Exile this card to buy an artifact with a discount of 4 compasses.");
+      case "Item_Rough_Map":                 return _("Exile this card to gain 3 compasses.");
+      case "Item_Airdrop":                   return _("Exile this card to gain an item from the general supply to your hand.");
+
+      case "Item_Flask":                     return _("Exile this card to draw 3 cards.");
+      case "Item_Machete":                   return _("Exile a card and gain 2 compasses");
+      case "Item_Torch":                     return _("Exile a card and gain 1 tablet");
+      case "Item_Large_Backpack":            return _("Gain a coin and draw a card from the bottom of your deck.");
+      case "Item_Rope":                      return _("Discard another card to draw 2 cards;");
+
+      case "Item_Revolver":                  return _("Pay 1 compass to overcome a guardian for free on a site with your archaeologist.");
+      case "Item_Hat":                       return _("Gain a coin and a compass as a free action.");
+      case "Item_Bear_Trap":                 return _("Exile this card to overcome a guardian for free on a site not occupied by any other player (the site can be occupied by you)");
+      case "Item_Grappling_Hook":            return _("Discard another card to draw a card. Then, you may exile a card.");
+      case "Item_Lantern":                   return _("Activate any basecamp site.");
+
+      case "Item_Dog":                       return _("Gain a compass. Activate any unoccupied basecamp site.");
+      case "Item_Brush":                     return _("Gain a compass for each idol you have, up to 3. Both your free idols and idols in idol slots count.");
+      case "Item_Axe":                       return _("You may exile a card. Gain compass.");
+      case "Item_Chronometer":               return _("Gain a coin and a compass as a free action OR pass to gain 3 compasses.");
+      case "Item_Theodolite":                return _("Gain a coin. Gain a compass for each of your archaeologists already placed on the board.");
+
+      case "Item_Motorboat":                 return this.fsr(_("Gain a ${travel} and a compass as a free action."), {travel: this.travelIcons(["ship"])});
+      case "Item_Buggy":                     return this.fsr(_("Gain a ${travel} and a compass as a free action."), {travel: this.travelIcons(["car"])});
+      case "Item_Glider":                    return this.fsr(_("Gain a ${travel} and a compass as a free action."), {travel: this.travelIcons(["plane"])});
+      case "Item_Digging_Knife":             return _("Gain an arrowhead as a free action.");
+      case "Item_Metal_Detector":            return _("Gain 3 coins as a free action or buy an artifact with a discount of 2 compasses.");
+
+      case "Item_Hammer":                    return _("You may exile a card. Gain a coin.");
+      case "Item_Surveyors_Set":             return _("Discover a new site with a discount of 2 compasses.");
+      case "Item_Stew_Pot":                  return _("Use the effect on the gold side of one assistant that you or your opponent own.");
+      case "Item_Kitten":                    return _("Activate any occupied basecamp site.");
+      case "Item_Puppy":                     return _("Activate any unoccupied basecamp site.");
+
+      case "Item_Shipping_Crate":            return _("Buy an item with a discount of 2 coins. Draw a card from the bottom of your deck.");
+      case "Item_Calendar":                  return _("Depending on the round: gain a coin and exile a card / gain a compass and exile a card / gain a compass and a tablet / draw a card and gain a tablet / draw a card and flip a guardian up.");
+      case "Item_Rope_Ladder":               return _("Activate a site in a row directly above your archaeologist. If it is a level 2 site, gain 2 fears.");
+      case "Item_Crossbow":                  return _("Exile a card or gain a compass for each guardian on sites you occupy and each guardian you have overcome, up to 3.");
+      case "Item_Stone_Rubbing":             return _("Gain a compass and a tablet as a free action.");
+
+      case "Item_Plaster_Casting":           return _("Gain a compass and a tablet.") + " " + this.effects["plaster-casting"].description;
+      case "Item_Thermometer":               return _("Choose one based on the number of other cards in your play area: draw a card / gain a compass and upgrade one resource if 3 cards or more / gain 2 compass and upgrade one resource if 8 cards or more.");
+      case "Item_Llama":                     return _("Gain a coin, draw a card and upgrade a resource.");
+      case "Item_Fancy_Tea_Set":             return _("Refresh one of your exhausted assistants. The owner of this card wins ties.");
+      case "Item_Idol_Research":             return _("Use any one of the idol slot effects printed on your board.");
+
+      default:                               return "(missing tooltip)";
     }
+  }
+  specialCardEffect(type, num) {
+    var card = this.material["cards"][type][num];
+    var cardName = card["varname"];
+    var special = null;
+    if (card.hasOwnProperty("special")) {
+      special = "";
+      for (var effect in card["special"]) {
+        if (effect == "mixedCost")
+          special += _("The cost of this card can be paid in any combination of compasses and coins.");
+        if (effect == "exiling")
+          special += this.fsr(_("If you exile this card, gain ${bonus}."),{bonus: this.costText(card["special"][effect])});
+      }
+    };
+    return special;
   }
   cardCost(type, num) {
     return this.material["cards"][type][num]["cost"];
@@ -221,12 +298,14 @@ class Tooltips {
     }
     var pointAmt = this.cardPoints(type, num);
     var pointString = this.fsr(_("This card is worth ${pointAmt} points at the end of the game if it is in your deck, hand or play area."), { pointAmt });
+    var special = this.specialCardEffect(type, num);
 
     return "<div class='card-tooltip'><h3>" + this.cardName(type, num) + typeString + "</h3>" +
         "<div class='effect-wrap'><ul><li>" + this.cardEffect(type, num) + "</li>" +
         (playExplain ? "<li>" + playExplain + "</li>" : "") +
         "<li>" + useTravel + "</li>" +
-        "<li>" + pointString + "</li></ul>" +
+        "<li>" + pointString + "</li>" +
+        (special ? "<li>" + special + "</li>" : "") + "</ul>" +
         "<div class='card front " + classNames + " " + color + "'></div>";
   }
 
