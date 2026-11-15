@@ -2847,9 +2847,11 @@ function (dojo, declare) {
               this.stateArgs.set({resources: parsed.travel.resources});
               this.setClientState("payTravel", {descriptionmyturn: _("Pay travel: ") + "<div class='travel-costs'></div>", args: this.stateArgs.get()});
               var travelCostsDiv = dojo.query(".travel-costs")[0];
+              for (var i = 0; i < parsed.travel.discount.length; ++i)
+                dojo.place(dojo.create("div", {class: "travel-icon icon discount " + parsed.travel.discount[i]}), travelCostsDiv);
               for (var i = 0; i < parsed.travel.current.length; ++i)
                 dojo.place(dojo.create("div", {class: "travel-icon icon " + parsed.travel.current[i]}), travelCostsDiv);
-              if (parsed.travel.current.length > 0)
+              if (parsed.travel.current.length + parsed.travel.discount.length > 0)
                 dojo.place("<div class='arrow'>➞</div>", travelCostsDiv);
               for (var i = 0; i < parsed.travel.requiered.length; ++i)
                 dojo.place(dojo.create("div", {class: "travel-icon icon " + parsed.travel.requiered[i]}), travelCostsDiv);

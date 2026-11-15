@@ -1226,91 +1226,145 @@ class arnak extends  Bga\GameFramework\Table
     return 2 - $meeples;
   }
 
-  function fullTravelArray($tokens = []) {
-    $fullArray = [BOOT => 0, SHIP => 0, CAR => 0, PLANE =>0];
-    foreach ($tokens as $token) {
-      $fullArray[$token]++;
+  function sortRemoveDuplicateTravel($conversions) {
+    $cmpFn = function($a, $b) {
+      foreach(["needed", "remaining"] as $key) {
+        foreach([BOOT, SHIP, CAR, PLANE] as $token) {
+          $cmp = $a[$key][$token] <=> $b[$key][$token];
+          if ($cmp != 0) {
+            return $cmp;
+          }
+        }
+      }
+      return 0;
+    };
+
+    usort($conversions, $cmpFn);
+
+    $noDuplicateConversions = [$conversions[0]];
+    for ($i = 1; $i < count($conversions); $i++) {
+      if($cmpFn($conversions[$i], $conversions[$i-1]) != 0) {
+        array_push($noDuplicateConversions, $conversions[$i]);
+      }
     }
-    return $fullArray;
+    return $noDuplicateConversions;
   }
 
-  function initChoices($iconReqs) {
-    return [["req" => $this->fullTravelArray($iconReqs), "used" => $this->fullTravelArray(), "remaining" => $this->fullTravelArray()]];
-  }
+  function possibleConversions(&$needed, &$available, $ocarina, $min = BOOT) {
+    $numNeeded = 0;
+    $numAvailable = 0;
+    foreach([BOOT, SHIP, CAR, PLANE] as $token) {
+      $numNeeded += $needed[$token];
+      $numAvailable += $available[$token];
+    }
 
-  function usefulTokensPossibilities(&$requierements, &$available, $ocarina, $minConvertIdx = 0) {
-    $possibilities = [["used" => $this->fullTravelArray(), "req" => $requierements, "remaining" => $available]];
+    $options = [["needed" => $needed, "remaining" => $available]];
+    if ($numNeeded > 0 && $numAvailable > 0) {
+      foreach($needed as $tokenNeeded => $amtNeeded) {
+        if($tokenNeeded < $min) {
+          continue;
+        }
+        if ($amtNeeded > 0) {
+          foreach($available as $tokenAvailable => $amtAvailable) {
+            if ($amtAvailable > 0 && ($tokenNeeded == BOOT || $tokenNeeded == $tokenAvailable || $tokenAvailable == PLANE || $ocarina)) {
+              $newNeeded = $needed;
+              $newAvailable = $available;
+              $newNeeded[$tokenNeeded]--;
+              $newAvailable[$tokenAvailable]--;
 
-    $numReqs = $this->numTokens($requierements);
-    $numAvails = $this->numTokens($available);
-
-    if ($numReqs > 0 && $numAvails > 0) {
-      foreach ($requierements as $tokenReq => $amt) {
-        if ($amt > 0) {
-          foreach ($available as $tokenAvail => $amt) {
-            if ($amt > 0) {
-              if ($ocarina || $tokenAvail == PLANE || $tokenReq == BOOT || $tokenAvail == $tokenReq) {
-                $subReq = $requierements;
-                $subAvail = $available;
-                $subReq[$tokenReq]--;
-                $subAvail[$tokenAvail]--;
-                $subPossibilities = $this->usefulTokensPossibilities($subReq, $subAvail, $ocarina, 0);
-                foreach ($subPossibilities as $possibility) {
-                  $used = $possibility["used"];
-                  $used[$tokenAvail]++;
-                  array_push($possibilities, [
-                  "used" => $used,
-                  "req" => $possibility["req"],
-                  "remaining" => $possibility["remaining"]]);
-                }
+              $deepOptions = $this->possibleConversions($newNeeded, $newAvailable, $ocarina, $tokenNeeded);
+              foreach ($deepOptions as $option) {
+                array_push($options, $option);
               }
             }
           }
         }
       }
     }
-    return $possibilities;
+    return $this->sortRemoveDuplicateTravel($options);
   }
 
-  function travelArrayAdd($travels) {
-    $sum = $this->fullTravelArray();
-    foreach ($sum as $token => $val) {
-      foreach ($travels as $travel) {
-        $sum[$token] += $travel[$token];
+  function usefulTravels($requierements, $tokens, $discount, $ocarina) {
+    $fullTravelArray = function($tokens) {
+      $fullArray = [BOOT => 0, SHIP => 0, CAR => 0, PLANE =>0];
+      foreach ($tokens as $token) {
+        $fullArray[$token]++;
+      }
+      return $fullArray;
+    };
+
+    $iconsTravelArray = function($tokens) {
+      $icons = [];
+      foreach ($tokens as $token => $amt) {
+        for ($i = 0; $i < $amt; $i++) {
+          array_push($icons,$token);
+        }
+      }
+      return $icons;
+    };
+
+    $diffTravelArray = function (&$a, &$b) {
+      $r = [];
+      foreach([PLANE, SHIP, CAR, BOOT] as $token) {
+        $r[$token] = $a[$token] - $b[$token];
+      }
+      return $r;
+    };
+
+    $countIcons = function(&$travel) {
+      $c = 0;
+      foreach($travel as $token => $amt) {
+        $c += $amt;
+      }
+      return $c;
+    };
+
+    $needed = $fullTravelArray($requierements);
+    $availableDiscount = $fullTravelArray($discount);
+    $available = $fullTravelArray($tokens);
+
+    $selectBest = function($conversions) use ($countIcons, &$needed) {
+      $minNeeded = $countIcons($needed);
+      foreach($conversions as $disc) {
+        $minNeeded = min($countIcons($disc["needed"]), $minNeeded);
+      }
+
+      $bests = [];
+      foreach($conversions as $conv) {
+        if ($countIcons($conv["needed"]) == $minNeeded) {
+          array_push($bests, $conv);
+        }
+      }
+      return $bests;
+    };
+
+    $discountConversions = $selectBest($this->possibleConversions($needed, $availableDiscount, $ocarina));
+    foreach($discountConversions as $i => $disc) {
+      $discountConversions[$i]["remaining"] = [];
+    }
+
+    $travelConversions = [];
+    foreach($discountConversions as $discountConvert) {
+      $travelConversions = array_merge($travelConversions, $this->possibleConversions($discountConvert["needed"], $available, $ocarina));
+    }
+    $travelConversions = $selectBest($this->sortRemoveDuplicateTravel($travelConversions));
+
+    $unpaid = $countIcons($travelConversions[0]["needed"]);
+    $options = [];
+    if ($unpaid == 0) {
+      foreach($travelConversions as $conversion) {
+        array_push($options, [
+          "remaining" => $iconsTravelArray($conversion["remaining"]),
+          "used" => $iconsTravelArray($diffTravelArray($available, $conversion["remaining"]))
+        ]);
       }
     }
-    return $sum;
-  }
 
-  function numTokens($tokens) {
-    $num = 0;
-    foreach ($tokens as $amt) {$num += $amt;}
-    return $num;
-  }
-
-  function usefulTravels($choices, $tokens, $ocarina, $discount = false) {
-    $available = $this->fullTravelArray($tokens);
-    $allOptions = [];
-    foreach ($choices as $choice) {
-      $options = $this->usefulTokensPossibilities($choice["req"], $available, $ocarina);
-      foreach ($options as $option) {
-        $cumulatedOption = [
-          "used" => $this->travelArrayAdd([$option["used"], $choice["used"]]),
-          "req" => $option["req"],
-          "remaining" => $this->travelArrayAdd([$option["remaining"], $choice["remaining"]])
-        ];
-        array_push($allOptions, $cumulatedOption);
-      }
-    }
-
-    $bestUseful = 0;
-    $bestOptions = [];
-    foreach ($allOptions as $option) {
-      $bestUseful = max($bestUseful, $this->numTokens($option["used"]));
-      $remaining = $discount ? $this->fullTravelArray() : $option["remaining"];
-      array_push($bestOptions, ["used" => $option["used"], "req" => $option["req"], "remaining" => $remaining]);
-    }
-    return ["useful" => $bestUseful, "options" => $bestOptions];
+    $res = [
+      "missing" => $unpaid,
+      "options" => $options
+    ];
+    return $res;
   }
 
   function alreadyPaid($pay, $payments) {
@@ -1431,12 +1485,19 @@ class arnak extends  Bga\GameFramework\Table
       }
     }
     $currentPlayerResources = $this->sqlWrapper->getPlayerResources($playerId);
-    $currentChoices = $this->usefulTravels($this->initChoices($iconReqs), $discountPayment, $ocarina, true);
+    $currentChoices = $this->usefulTravels($iconReqs, [], $discountPayment, $ocarina);
+    $currentDiscount = ($currentChoices["missing"] < count($iconReqs)) ? $discountPayment : [];
 
-    $paymentUsed = ($currentChoices["useful"] > 0) ? $discountPayment : [];
+    $currentPaymentUsed = [];
     $validPayments = [];
+    $remainingChoice = null;
     if (!is_null($payment)) {
       foreach($payment as $i => $pay) {
+        if ($pay["type"] == "choice") {
+          $remainingChoice = $pay["num"];
+          continue;
+        }
+
         if ($this->alreadyPaid($pay, $validPayments)) {
           continue;
         }
@@ -1444,28 +1505,37 @@ class arnak extends  Bga\GameFramework\Table
         $resources = $currentPlayerResources;
         $res = $this->validPayment($playerId, $pay, $resources, $goldenwing);
         if (!is_null($res)) {
-          $choices = $this->usefulTravels($currentChoices["options"], $res["payment"], $ocarina);
+          $paymentUsed = array_merge($currentPaymentUsed, $res["payment"]);
+          $choices = $this->usefulTravels($iconReqs, $paymentUsed, $currentDiscount, $ocarina);
 
-          if ($choices["useful"] > $currentChoices["useful"]) {
+          if ($choices["missing"] < $currentChoices["missing"]) {
             $currentChoices = $choices;
             $currentPlayerResources = $resources;
-            $paymentUsed = array_merge($paymentUsed, $res["payment"]);
+            $currentPaymentUsed = $paymentUsed;
             array_push($validPayments, ["pay" => $pay, "object" => $res["object"]]);
           }
         }
       }
     }
 
-    if ($currentChoices["useful"] < count($iconReqs)) {
+    if ($currentChoices["missing"] > 0) {
       $resources = [];
       foreach ([BOOT, SHIP, CAR, PLANE] as $res) {
         $resources[$this->travelTokenTranslate($res)] = $currentPlayerResources[$res];
       }
       $resources["coins"] = $currentPlayerResources["coins"];
+
+      $options = [];
+      foreach($currentChoices["options"] as $option) {
+        array_push($options, $this->travelArrayTranslate($option["used"]));
+      }
+
       $travelInfos = [
         "requiered" => $this->travelArrayTranslate($iconReqs),
-        "current" => $this->travelArrayTranslate($paymentUsed),
-        "resources" => $resources
+        "discount" => $this->travelArrayTranslate($currentDiscount),
+        "current" => $this->travelArrayTranslate($currentPaymentUsed),
+        "resources" => $resources,
+        "options" => $options
       ];
       throw new BgaUserException(JSON_ENCODE(["travel" => $travelInfos]));
     }
@@ -1478,15 +1548,10 @@ class arnak extends  Bga\GameFramework\Table
       $this->spendPayment($playerId, $pay, $goldenwing);
     }
 
-    foreach ($currentChoices["options"] as $choice) {
-      $this->notifyAllPlayers("taupe", "TODO : find best choice", $choice);
-      if ($this->numTokens($choice["used"]) == count($iconReqs)) {
-        foreach ($choice["remaining"] as $token => $amt) {
-          $this->gainResource($token, $playerId, $amt);
-        }
-        //TODO : choose the one to pick
-        break;
-      }
+    //TODO : choose the one to pick
+    $choice = 0;
+    foreach ($currentChoices["options"][$choice]["remaining"] as $token) {
+      $this->gainResource($token, $playerId, 1);
     }
 
     foreach ([BOOT, SHIP, CAR, PLANE] as $token) {
