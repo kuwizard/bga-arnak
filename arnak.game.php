@@ -1472,21 +1472,14 @@ class arnak extends  Bga\GameFramework\Table
     }
   }
 
-  function payTravel($iconReqs, $payment) {
+  function payTravel($iconReqs, $payment, $discount) {
     $playerId = $this->getActivePlayerId();
     $ocarina = $this->effectActive($playerId, Effect::Guardians_Ocarina);
     $goldenwing = $this->effectActive($playerId, Effect::The_Golden_Wing);
 
-    $discountPayment = [];
-    foreach ([BOOT, SHIP, CAR, PLANE] as $token) {
-      $discount = $this->getGameStateValue("discount-".$this->travelTokenTranslate($token));
-      for ($i = 0; $i < $discount; $i++) {
-        array_push($discountPayment, $token);
-      }
-    }
     $currentPlayerResources = $this->sqlWrapper->getPlayerResources($playerId);
-    $currentChoices = $this->usefulTravels($iconReqs, [], $discountPayment, $ocarina);
-    $currentDiscount = ($currentChoices["missing"] < count($iconReqs)) ? $discountPayment : [];
+    $currentChoices = $this->usefulTravels($iconReqs, [], $discount, $ocarina);
+    $currentDiscount = ($currentChoices["missing"] < count($iconReqs)) ? $discount : [];
 
     $currentPaymentUsed = [];
     $validPayments = [];
@@ -1552,10 +1545,6 @@ class arnak extends  Bga\GameFramework\Table
     foreach ($currentChoices["options"][$choice]["remaining"] as $token) {
       $this->gainResource($token, $playerId, 1);
     }
-
-    foreach ([BOOT, SHIP, CAR, PLANE] as $token) {
-      $this->setGameStateValue("discount-".$this->travelTokenTranslate($token), 0);
-    }
   }
 
   function effectActive($playerId, $effect) {
@@ -1606,7 +1595,7 @@ class arnak extends  Bga\GameFramework\Table
     if (!$free) {
       foreach ($cost as $type => $amt) {
         if ($type == "travel") {
-          $this->payTravel($amt, $movePayment);
+          $this->payTravel($amt, $movePayment, []);
         }
         else if ($type == "discard") {
           if (array_key_exists(0, $movePayment)) {
@@ -1749,7 +1738,14 @@ class arnak extends  Bga\GameFramework\Table
     }
 
     if (is_null($relocateFrom)) {
-      $this->payTravel($this->gameData->siteTravelCost($siteId, $targetSlotNo), $movePayment);
+      $discount = [];
+      foreach ([BOOT, SHIP, CAR, PLANE] as $token) {
+        $amt = $this->getGameStateValue("discount-".$this->travelTokenTranslate($token));
+        for ($i = 0; $i < $amt; $i++) {
+          array_push($discount, $token);
+        }
+      }
+      $this->payTravel($this->gameData->siteTravelCost($siteId, $targetSlotNo), $movePayment, $discount);
     }
 
     $fromSlot = NULL;
@@ -2220,7 +2216,7 @@ class arnak extends  Bga\GameFramework\Table
       $resources = $effect["resources"];
     }
     if (isset($effect["payboot"])) {
-      $this->payTravel([BOOT], json_decode($assArg, true));
+      $this->payTravel([BOOT], json_decode($assArg, true), []);
     }
     if (isset($effect["exile"])) {
       $this->exile($assArg);
