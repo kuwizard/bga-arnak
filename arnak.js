@@ -2330,6 +2330,12 @@ function (dojo, declare) {
         this.paidTravel();
       };
     },
+    travelOptionFn: function(travelOption) {
+      return (evt) => {
+        this.stateArgs.pushTravel({type: "choice", num: travelOption});
+        this.paidTravel();
+      };
+    },
     cancelExile: function(evt) {
       var stateArgs = this.stateArgs.get();
       switch(this.gamedatas.gamestate.name) {
@@ -2844,7 +2850,7 @@ function (dojo, declare) {
               dojo.query(".hand.card").addClass("discardable");
             }
             else if (state == "travel")  {
-              this.stateArgs.set({resources: parsed.travel.resources});
+              this.stateArgs.set({resources: parsed.travel.resources, options: parsed.travel.options});
               this.setClientState("payTravel", {descriptionmyturn: _("Pay travel: ") + "<div class='travel-costs'></div>", args: this.stateArgs.get()});
               var travelCostsDiv = dojo.query(".travel-costs")[0];
               for (var i = 0; i < parsed.travel.discount.length; ++i)
@@ -3057,19 +3063,29 @@ function (dojo, declare) {
             this.addActionButton( 'button_endturn', _('End turn'), 'endTurn', null, true);
             break;
           case 'payTravel':
-            for (var travelType of this.travelResources()) {
-              if (this.gamedatas.players[this.player_id].resources[travelType] > 0) {
-                var enabled = args.resources[travelType] > 0;
-                var callback = enabled ? this.playerTravelIconFn(travelType) : () => {};
-                this.addActionButton("button_" + travelType + "_" + i, "<div class='icon " + travelType + "'></div>", callback, null, false, enabled ? "blue" : "gray");
+            if (args.options.length > 0) {
+              for (var i = 0; i < args.options.length ; i++) {
+                var icons = "";
+                for (var icon = 0; icon < args.options[i].length; icon++)
+                  icons += "<div class='icon " + args.options[i][icon] + "'></div>";
+                this.addActionButton("travel_option_" + i, _("Pay with") + icons, this.travelOptionFn(i), null, false, "blue");
               }
             }
-            var planeCost = this.gamedatas.players[this.player_id].effects.includes("the-golden-wing") ? 1 : 2;
-            var enabledPlane = args.resources["coins"] >= planeCost;
-            var coinIcons = "";
-            for (var i = 0; i < planeCost; i++)
-              coinIcons += coinIcon;
-            this.addActionButton("button_buy_plane", coinIcons + arrow + planeIcon, (evt) => {if(enabledPlane) this.buyPlane(evt);}, null, false, enabledPlane ? "blue" : "gray");
+            else {
+              for (var travelType of this.travelResources()) {
+                if (this.gamedatas.players[this.player_id].resources[travelType] > 0) {
+                  var enabled = args.resources[travelType] > 0;
+                  var callback = enabled ? this.playerTravelIconFn(travelType) : () => {};
+                  this.addActionButton("button_" + travelType + "_" + i, "<div class='icon " + travelType + "'></div>", callback, null, false, enabled ? "blue" : "gray");
+                }
+              }
+              var planeCost = this.gamedatas.players[this.player_id].effects.includes("the-golden-wing") ? 1 : 2;
+              var enabledPlane = args.resources["coins"] >= planeCost;
+              var coinIcons = "";
+              for (var i = 0; i < planeCost; i++)
+                coinIcons += coinIcon;
+              this.addActionButton("button_buy_plane", coinIcons + arrow + planeIcon, (evt) => {if(enabledPlane) this.buyPlane(evt);}, null, false, enabledPlane ? "blue" : "gray");
+            }
             break;
           case 'mayTravel':
           case 'mustTravel':

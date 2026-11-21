@@ -1518,7 +1518,7 @@ class arnak extends  Bga\GameFramework\Table
       }
     }
 
-    if ($currentChoices["missing"] > 0) {
+    if ($currentChoices["missing"] > 0 || (count($currentChoices["options"]) > 1 && is_null($remainingChoice))) {
       $resources = [];
       foreach ([BOOT, SHIP, CAR, PLANE] as $res) {
         $resources[$this->travelTokenTranslate($res)] = $currentPlayerResources[$res];
@@ -1548,8 +1548,7 @@ class arnak extends  Bga\GameFramework\Table
       $this->spendPayment($playerId, $pay, $goldenwing);
     }
 
-    //TODO : choose the one to pick
-    $choice = 0;
+    $choice = (count($currentChoices["options"]) == 1) ? 0 : $remainingChoice;
     foreach ($currentChoices["options"][$choice]["remaining"] as $token) {
       $this->gainResource($token, $playerId, 1);
     }
