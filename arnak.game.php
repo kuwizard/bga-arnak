@@ -1351,13 +1351,13 @@ class arnak extends  Bga\GameFramework\Table
 
     $unpaid = $countIcons($travelConversions[0]["needed"]);
     $options = [];
-    if ($unpaid == 0) {
-      foreach($travelConversions as $conversion) {
-        array_push($options, [
-          "remaining" => $iconsTravelArray($conversion["remaining"]),
-          "used" => $iconsTravelArray($diffTravelArray($available, $conversion["remaining"]))
-        ]);
-      }
+
+    foreach($travelConversions as $conversion) {
+      array_push($options, [
+        "remaining" => $iconsTravelArray($conversion["remaining"]),
+        "used" => $iconsTravelArray($diffTravelArray($available, $conversion["remaining"])),
+        "needed" => $iconsTravelArray($conversion["needed"])
+      ]);
     }
 
     $res = [
@@ -1365,6 +1365,31 @@ class arnak extends  Bga\GameFramework\Table
       "options" => $options
     ];
     return $res;
+  }
+
+  function automaticTravelPayment($travelResources, $options) {
+    $travelIconsAutoSpendable = [BOOT => 0, SHIP => 0, CAR => 0, PLANE => 0];
+
+    foreach ([BOOT, SHIP, CAR, PLANE] as $resourcesToken) {
+      $travelIconsAutoSpendable[$resourcesToken] = $travelResources[$resourcesToken];
+    }
+    foreach($options as $option) {
+      $travelIconsOption = [BOOT => 0, SHIP => 0, CAR => 0, PLANE => 0];
+      foreach($option["needed"] as $neededTravel) {
+        $travelIconsOption[$neededTravel]++;
+      }
+      foreach($travelIconsOption as $icon => $amt) {
+        $travelIconsAutoSpendable[$icon] = min($travelIconsAutoSpendable[$icon], $amt);
+      }
+    }
+
+    $autoSpendableIcons = [];
+    foreach($travelIconsAutoSpendable as $icon => $amt) {
+      for ($i = 0; $i < $amt; $i++) {
+        array_push($autoSpendableIcons, $icon);
+      }
+    }
+    return $autoSpendableIcons;
   }
 
   function alreadyPaid($pay, $payments) {
@@ -1436,6 +1461,12 @@ class arnak extends  Bga\GameFramework\Table
         $payment = ["payment" => [$travelType], "object" => $travelType];
         $resources[$travelType] -=1;
         break;
+      case "autoTokens":
+        $payment = ["payment" => $pay["tokens"], "object" => $pay["tokens"]];
+        foreach ($pay["tokens"] as $token) {
+          $resources[$token] -=1;
+        }
+        break;
     }
     return $payment;
   }
@@ -1466,6 +1497,11 @@ class arnak extends  Bga\GameFramework\Table
       case "playedTokens":
         $this->gainResource($pay["object"], $playerId, -1);
         break;
+      case "autoTokens":
+        foreach ($pay["object"] as $token) {
+          $this->gainResource($token, $playerId, -1);
+        }
+        break;
     }
   }
 
@@ -1477,6 +1513,11 @@ class arnak extends  Bga\GameFramework\Table
     $currentPlayerResources = $this->sqlWrapper->getPlayerResources($playerId);
     $currentChoices = $this->usefulTravels($iconReqs, [], $discount, $ocarina);
     $currentDiscount = ($currentChoices["missing"] < count($iconReqs)) ? $discount : [];
+
+    $travelAuto = $this->automaticTravelPayment($currentPlayerResources, $currentChoices["options"]);
+    if (count($travelAuto) > 0) {
+      array_unshift($payment, ["type" => "autoTokens", "tokens" => $travelAuto]);
+    }
 
     $currentPaymentUsed = [];
     $validPayments = [];
@@ -1516,8 +1557,10 @@ class arnak extends  Bga\GameFramework\Table
       $resources["coins"] = $currentPlayerResources["coins"];
 
       $options = [];
-      foreach($currentChoices["options"] as $option) {
-        array_push($options, $this->travelArrayTranslate($option["used"]));
+      if ($currentChoices["missing"] == 0) {
+        foreach($currentChoices["options"] as $option) {
+          array_push($options, $this->travelArrayTranslate($option["used"]));
+        }
       }
 
       $travelInfos = [
