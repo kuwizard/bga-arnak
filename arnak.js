@@ -30,6 +30,7 @@ function (dojo, declare) {
       // Here, you can init the global variables of your user interface
       // Example:
       // this.myGlobalValue = 0;
+      this.bga.userPreferences.onChange = (pref_id, pref_value) => this.preferenceChanged(pref_id, pref_value);
 
     },
     fsr(log, args) {
@@ -272,7 +273,7 @@ function (dojo, declare) {
           dojo.place(layoutButtonWrap, playerBoard);
 
 
-          var cb = dojo.create("input", {type: "checkbox", class: "endturn-auto-button", id: "endturn-auto-button", checked: this.prefs[102].value == 1});
+          var cb = dojo.create("input", {type: "checkbox", class: "endturn-auto-button", id: "endturn-auto-button"});
           dojo.connect(cb, "click", this, "endturnAuto");
           dojo.place(cb, playerBoard);
           dojo.place(dojo.create("label", {innerHTML: _("End turn automatically after main action"), for: "endturn-auto-button"}), playerBoard);
@@ -2564,8 +2565,7 @@ function (dojo, declare) {
           dojo.query(".active").removeClass("active");
           dojo.query(".blueSelection").removeClass("blueSelection");
 
-          if (this.prefs[102].value == 1 && this.isCurrentPlayerActive() &&
-          Object.values(this.gamedatas.players).filter(a => !a.passed).length > 1) {
+          if (this.bga.userPreferences.get(102) == 1 && this.isCurrentPlayerActive() && Object.values(this.gamedatas.players).filter(a => !a.passed).length > 1) {
             this.endTurn();
           }
           break;
@@ -2760,21 +2760,17 @@ function (dojo, declare) {
       this.changeLayout("oneCol");
     },
     endturnAuto() {
-      dojo.query("#preference_control_102 *").attr("selected", false);
-      var newVal = this.prefs[102].value == 1 ? 2 : 1;
-      var element = dojo.query("#preference_control_102")[0];
-      element.value = newVal;
-
-      // https://stackoverflow.com/questions/2856513/how-can-i-trigger-an-onchange-event-manually
-      if ("createEvent" in document) {
-        var evt = document.createEvent("HTMLEvents");
-        evt.initEvent("change", false, true);
-        element.dispatchEvent(evt);
+      var newVal = this.bga.userPreferences.get(102) == 1 ? 2 : 1;
+      this.bga.userPreferences.set(102, newVal);
+    },
+    preferenceChanged(pref_id, value) {
+      switch (pref_id) {
+        case 102:
+          var endTurnCheckbox = dojo.query(".endturn-auto-button")[0];
+          if (endTurnCheckbox)
+            dojo.attr(endTurnCheckbox, 'checked', value == 1);
+          break;
       }
-      else {
-        element.fireEvent("onchange");
-      }
-      this.prefs[102].value = newVal;
     },
     onScreenWidthChange() {
       var viewWidth = dojo.query(".arnak-wrap")[0].offsetWidth;
