@@ -60,12 +60,11 @@ define ("PLANE", 4);
 define ("GLASS", 1);
 define ("BOOK", 2);
 
-require_once( APP_GAMEMODULE_PATH.'module/table/table.game.php' );
 require_once( "modules/card_effects.php" );
 require_once( "modules/gamedata.php" );
 require_once( "modules/sql_wrappers.php" );
 
-class arnak extends Table
+class arnak extends  Bga\GameFramework\Table
 {
   public array $material;
 
@@ -117,12 +116,6 @@ class arnak extends Table
 
     $this->gameData = new GameData($this);
     $this->sqlWrapper = new SqlWrapper($this);
-  }
-
-  protected function getGameName( )
-  {
-    // Used for translations and stuff. Please do not modify.
-    return "arnak";
   }
 
   /*
@@ -440,7 +433,7 @@ class arnak extends Table
         $result['players'][$idPlayer]["earring"] = $this->sqlWrapper->getPublicCards($idPlayer, 'earring');
         $result['players'][$idPlayer]["keep"] = $this->sqlWrapper->getPublicCards($idPlayer, 'keep');
       }
-      if ($this->gamestate->state()["name"] == "gameEnd") {
+      if ($this->gamestate->getCurrentMainState()->name == "gameEnd") {
         $result["players"][$idPlayer]["scoreBreakdown"] = array();
         foreach(["research", "temple", "idols", "guardians", "cards", "fear"] as $category) {
           $result["players"][$idPlayer]["scoreBreakdown"][$category] = $this->score($category, $idPlayer);
@@ -482,7 +475,7 @@ class arnak extends Table
       $result["assistants"][$stackId]["deckHeight"] = count($assistants);
     }
     $result['bird_temple'] = $this->birdTemple();
-    $result["turn_based"] = $this->isTurnBased();
+    $result["turn_based"] = $this->bga->tableOptions->isTurnBased();
     $result['start_player'] = $this->getGameStateValue("start-player");
 
     $result['material'] = $this->gameData->mergedMaterial();
@@ -545,11 +538,7 @@ class arnak extends Table
   }
 
   function birdTemple() {
-    return $this->gamestate->table_globals[100] == 1;
-  }
-
-  function isTurnBased() {
-    return $this->gamestate->table_globals[200] > 2;
+    return $this->bga->tableOptions->get(100) == 1;
   }
 
   function staffPosition() {
@@ -557,7 +546,7 @@ class arnak extends Table
   }
 
   function displayDeck($playerId) {
-    if (!$this->isTurnBased()) {
+    if (!$this->bga->tableOptions->isTurnBased()) {
       throw new BgaUserException("cannot show deck in real-time games");
     }
     $cards = $this->sqlWrapper->getPublicCards($playerId);
@@ -612,7 +601,7 @@ class arnak extends Table
   function selectCard($cardId) {
     $this->checkAction("selectCard");
     $playerId = $this->getActivePlayerId();
-    switch($this->gamestate->state()["name"]) {
+    switch($this->gamestate->getCurrentMainState()->name) {
       case "artEarringSelectKeep":
         $card = $this->sqlWrapper->getCardFromId($cardId, $this->getActivePlayerId());
         if (!$card || $card["position"] != 'earring') {
@@ -656,7 +645,7 @@ class arnak extends Table
     if ($cardInfo->type() == "art" && $cardPosition == "hand") {
       $this->gainResource("tablet", $playerId, -1, array("component" => "card", "arg" => $cardId));
     }
-    if ($this->gamestate->state()["name"] == "researchBonus") {
+    if ($this->gamestate->getCurrentMainState()->name == "researchBonus") {
 
       $legal = $this->currentSpecialResearch() == "free-art" &&
       ($cardInfo->type() == "art" && $cardPosition == "supply");
@@ -717,7 +706,7 @@ class arnak extends Table
     }
     $amt = $this->gameData->cardCost($cardInfo);
     $resName = $cardInfo->type() == "item" ? "coins" : "compass";
-    if ($this->gamestate->state()["name"] == "researchBonus") {
+    if ($this->gamestate->getCurrentMainState()->name == "researchBonus") {
       if ($this->currentSpecialResearch() == "free-art") {
         $this->setGameStateValue("special-research-done", 1);
         $this->notifyAllPlayers("freeArt", clienttranslate('${player_name} gets the artifact for free'), array("player_name" => $this->getActivePlayerName()));
@@ -726,7 +715,7 @@ class arnak extends Table
         throw new BgaUserException("Cannot buy an artifact right now");
       }
     }
-    else if ($this->gamestate->state()["name"] == "evalPlane") {
+    else if ($this->gamestate->getCurrentMainState()->name == "evalPlane") {
       $this->notifyAllPlayers("planeFree", clienttranslate('The card is free thanks to the location'), array());
     }
     else {
@@ -786,10 +775,10 @@ class arnak extends Table
   function cancelBuy()
   {
     $this->checkAction("cancelBuy");
-    if( $this->gamestate->state()["name"] == "buyArt" ) {
+    if ($this->gamestate->getCurrentMainState()->name == "buyArt") {
       $type = "art";
     }
-    else if( $this->gamestate->state()["name"] == "buyItem" ) {
+    else if ($this->gamestate->getCurrentMainState()->name == "buyItem") {
       $type = "item";
     }
     $this->unRefillCards();
@@ -873,7 +862,7 @@ class arnak extends Table
     $notif = [["msg" => clienttranslate('${playerName} discards ${cardName}')]];
     $this->sqlWrapper->moveCard($card, $playerId, 'play', $notif);
 
-    $name = $this->gamestate->state()["name"];
+    $name = $this->gamestate->getCurrentMainState()->name;
     if ($name === "mustDiscard" || $name === "mustDiscardFree" || $name === "mayDiscard") {
       $this->gamestate->nextState("discard_done");
     }
@@ -1368,7 +1357,7 @@ class arnak extends Table
       $guards = $this->availableGuardians($siteId);
     }
     if (is_null($relocateFrom)) {
-      if ($this->gamestate->state()["name"] == "researchBonus" && $this->currentSpecialResearch() == "guard" ) {
+      if ($this->gamestate->getCurrentMainState()->name == "researchBonus" && $this->currentSpecialResearch() == "guard" ) {
         if( $this->getActivePlayerId() != $this->getCurrentPlayerId())
           throw new BgaUserException(clienttranslate("It is not your turn"));
         if (count($guards) == 0) {
@@ -1612,7 +1601,7 @@ class arnak extends Table
   }
   function clientExile($cardId) {
     $this->checkAction("exile");
-    $name = $this->gamestate->state()['name'];
+    $name = $this->gamestate->getCurrentMainState()->name;
     if ($name == "idolExile" || $name == "mayExile") {
       $this->exile($cardId);
       return;
@@ -1641,7 +1630,7 @@ class arnak extends Table
       $this->notifyAllPlayers('exileCancel', clienttranslate('${player_name} chooses not to exile anything'),
       array("player_name" => self::getActivePlayerName())
       );
-      /*if ($this->gamestate->state()['name'] == "researchBonus") {
+      /*if ($this->gamestate->getCurrentMainState()->name == "researchBonus") {
         $this->setGameStateValue("special-research-done", 1);
         $this->didResearch();
       }*/
@@ -1665,7 +1654,7 @@ class arnak extends Table
       $this->incStat(1, "exiled", $this->getActivePlayerId());
     }
 
-    switch($this->gamestate->state()['name']) {
+    switch($this->gamestate->getCurrentMainState()->name) {
       case "idolExile":
         $this->revealLocation();
         break;
@@ -1732,7 +1721,7 @@ class arnak extends Table
         $this->setGameStateValue("special-research-done", 1);
         $this->didResearch();
       }
-      else if ($this->gamestate->state()["name"] == "idolRefresh") {
+      else if ($this->gamestate->getCurrentMainState()->name == "idolRefresh") {
         $this->refreshAssistant($assNum);
         $this->revealLocation();
       }
@@ -1750,7 +1739,7 @@ class arnak extends Table
       }
       return;
     }
-    if ($this->gamestate->state()["name"] == "artActivateAss") {
+    if ($this->gamestate->getCurrentMainState()->name == "artActivateAss") {
       if ($assistant["in_offer"] == 4) {
         throw new BgaUserException(clienttranslate("You cannot use artifacts with survivors from the first expedition (this is not a bug, this rule is confirmed with the game designers)"));
       }
@@ -1837,7 +1826,7 @@ class arnak extends Table
       $this->setGameStateValue("discount-coins", $effect["discount"]);
       $this->setGameStateValue("discount-compass", $effect["discount"]);
       $card = $this->sqlWrapper->getCardFromId($assArg);
-      $freeAction = ($this->gamestate->state()["name"] == "artActivateAss") && $card["info"]->type() == "art";
+      $freeAction = ($this->gamestate->getCurrentMainState()->name == "artActivateAss") && $card["info"]->type() == "art";
       $this->buyCard($assArg, false, !$freeAction);
       // not main action if on board
     }
@@ -1993,7 +1982,7 @@ class arnak extends Table
       $this->gamestate->nextState("research_bonus");
     }
 
-    if ($this->researchDone() && $this->gamestate->state()["name"] == "researchBonus") {
+    if ($this->researchDone() && $this->gamestate->getCurrentMainState()->name == "researchBonus") {
       $this->gamestate->nextState("research_done");
     }
   }
@@ -2063,7 +2052,7 @@ class arnak extends Table
     return $this->getGameStateValue("research-curr-type") == "1" ? "book" : "glass";
   }
   function currentSpecialResearch() {
-    if ($this->gamestate->state()['name'] != "researchBonus") {
+    if ($this->gamestate->getCurrentMainState()->name != "researchBonus") {
       return "";
     }
     $playerId = $this->getActivePlayerId();
@@ -2099,14 +2088,14 @@ class arnak extends Table
         throw new BgaUserException("Invalid upgrade argument $type");
     }
     if (!$paid) {
-      switch($this->gamestate->state()['name']) {
+      switch($this->gamestate->getCurrentMainState()->name) {
         case "idolUpgrade":
           $this->revealLocation();
           break;
         case "selectAction":
           break;
         default:
-          throw new BgaUserException("Cannot use effect ".$this->gamestate->state()['name']);
+          throw new BgaUserException("Cannot use effect ".$this->gamestate->getCurrentMainState()->name);
       }
     }
 
@@ -2443,7 +2432,7 @@ class arnak extends Table
 
     $this->gamestate->nextState("turn_end");
     //throw new BgaUserException("here");
-    if ($this->gamestate->state()["name"] == "selectAction" && $this->sqlWrapper->getPlayersPassedStatus()["active"] > 0) {
+    if ($this->gamestate->getCurrentMainState()->name == "selectAction" && $this->sqlWrapper->getPlayersPassedStatus()["active"] > 0) {
       $this->undoSavePoint();
     }
 
@@ -2724,7 +2713,7 @@ class arnak extends Table
       }
 
       //Set global argument "gold" needed for "artActivateAss" state
-      if ($this->gamestate->state()["name"] == "artActivateAss") {
+      if ($this->gamestate->getCurrentMainState()->name == "artActivateAss") {
         $artActive = $this->getGameStateValue("art-active");
         if ($artActive >= 0) {
           $artifact = Artifact::from($artActive);
