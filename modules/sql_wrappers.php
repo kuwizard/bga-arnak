@@ -644,7 +644,7 @@ class SqlWrapper {
   }
 
   public function getAllPlayers() {
-    $args = ["player_id", "player_score", "passed"];
+    $args = ["player_id", "passed"];
     $resourceArgs = ["coins", "compass", "tablet", "arrowhead", "jewel", "idol_slot", "idol", "boots", "ships", "cars", "planes"];
     $researchArgs = ["research_glass", "research_book", "temple_bronze", "temple_silver", "temple_gold", "temple_rank"];
     $argsStr = join(", ", array_merge($args, $resourceArgs, $researchArgs));
@@ -653,7 +653,7 @@ class SqlWrapper {
     foreach ($players as $player) {
       $playerId = $player["player_id"];
       $playerResult = [];
-      $playerResult["score"] = $player["player_score"];
+      $playerResult["score"] = $this->game->bga->playerScore->get($playerId);
       $playerResult["passed"] = ($player["passed"] != 0);
 
       $resources = [];
@@ -797,7 +797,7 @@ class SqlWrapper {
   }
 
   public function setPlayerScore($playerId, $score, $category, $notif) {
-    $this->game->DbQuery("UPDATE player SET player_score=player_score + $score WHERE player_id=$playerId");
+    $this->game->bga->playerScore->inc($playerId, $score);
 
     $notif_score = array(
       "i8n" => [],
@@ -816,7 +816,7 @@ class SqlWrapper {
   }
 
   public function setPlayerScoreAux($playerId, $auxScore) {
-    $this->game->DbQuery("UPDATE player SET player_score_aux = $auxScore WHERE player_id = $playerId");
+    $this->game->bga->playerScoreAux->set($playerId, $auxScore);
   }
 
   public function createPlayers($playerProperties) {

@@ -3414,7 +3414,6 @@ function (dojo, declare) {
       if (cT) {
         cT.incValue(a.score);
       }
-      this.scoreCtrl[a.player_id].incValue(a.score);
     }
    });
 });
