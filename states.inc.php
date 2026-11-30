@@ -244,7 +244,7 @@ $machinestates = array(
       "name" => "artEffect",
       "type" => "game",
       "description" => clienttranslate('Applying artifact\'s effect...'),
-      "transitions" => array("artDone" => ART_DONE, "artExile" => MAY_EXILE, "assistantDiscard" => MUST_DISCARD_FREE, "selectAss" => ART_SELECT_ASS, "activateAss" => ART_ACTIVATE_ASS, "research_bonus" => RESEARCH_BONUS, "earring" => ART_EARRING_SELECT_KEEP, "siteEffect" => SITE_EFFECT, "discardSelect" => ART_SELECT_EXILED, "turn_end" => NEXT_PLAYER, "mustTravel" => MUST_TRAVEL, "mayTravel" => MAY_TRAVEL)
+      "transitions" => array("artDone" => ART_DONE, "artExile" => MAY_EXILE, "assistantDiscard" => MUST_DISCARD_FREE, "selectAss" => ART_SELECT_ASS, "activateAss" => ART_ACTIVATE_ASS, "research_bonus" => RESEARCH_BONUS, "earring" => ART_EARRING_SELECT_KEEP, "siteEffect" => SITE_EFFECT, "discardSelect" => ART_SELECT_EXILED, "turn_end" => NEXT_PLAYER, "mustTravel" => MUST_TRAVEL, "mayTravel" => MAY_TRAVEL, "resolving" => RESOLVING)
   ),
   ART_SELECT_ASS => array(
       "name" => "artSelectAss",

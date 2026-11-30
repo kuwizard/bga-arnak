@@ -25,6 +25,8 @@ class CardEffects {
     $game = $this->game;
     $game->gamestate->nextState("playArt");
 
+    $resolver = new Resolver();
+
     switch($artifact) {
       case Artifact::Pathfinders_Sandals:
       case Artifact::Pathfinders_Staff:
@@ -149,12 +151,14 @@ class CardEffects {
         }
         break;
       case Artifact::Traders_Scales:
-        $choices = JSON_DECODE($arg);
-        if (count($choices) != 1) {
-          throw new BgaUserException("Invalid upgrade count");
-        }
-        $game->upgrade($choices[0], true);
-        $this->gainCardResource("coins", 3);
+        $resolver->addStep("upgradeResource");
+        $resolver->addStep("gainResource", ["coins" => 3]);
+        // $choices = JSON_DECODE($arg);
+        // if (count($choices) != 1) {
+          // throw new BgaUserException("Invalid upgrade count");
+        // }
+        // $game->upgrade($choices[0], true);
+        // $this->gainCardResource("coins", 3);
         break;
       case Artifact::Hunting_Arrows:
         $this->gainCardResource("fear", 1);
@@ -265,12 +269,15 @@ class CardEffects {
         }
         break;
       case Artifact::Traders_Coins:
-        $choices = JSON_DECODE($arg);
-        if (count($choices) != 1) {
-          throw new BgaUserException("Invalid upgrade count");
-        }
-        $game->upgrade($choices[0], true);
-        $this->gainCardResource("coins", 2);
+        $resolver->addStep("upgradeResource");
+        $resolver->addStep("gainResource", ["coins" => 2]);
+
+        // $choices = JSON_DECODE($arg);
+        // if (count($choices) != 1) {
+          // throw new BgaUserException("Invalid upgrade count");
+        // }
+        // $game->upgrade($choices[0], true);
+        // $this->gainCardResource("coins", 2);
         break;
       case Artifact::Stone_Key:
         $game->moveIdol($this->playerId, 1);
@@ -560,7 +567,11 @@ class CardEffects {
         $game->sqlWrapper->setPlayerEffects($this->playerId, Effect::The_Golden_Wing);
         break;
     }
-    if( $artifact == Artifact::War_Mask ||
+
+    if ($resolver->hasSteps()) {
+      $resolver->run("artDone");
+    }
+    else if( $artifact == Artifact::War_Mask ||
         $artifact == Artifact::Treasure_Chest ||
         $artifact == Artifact::Ritual_Dagger ||
         $artifact == Artifact::Mortar ||
@@ -569,13 +580,11 @@ class CardEffects {
         $artifact == Artifact::Monkey_Medallion ||
         $artifact == Artifact::Guardians_Ocarina ||
         $artifact == Artifact::War_Club ||
-        $artifact == Artifact::Traders_Scales ||
         $artifact == Artifact::Hunting_Arrows ||
         $artifact == Artifact::Decorated_Horn ||
         $artifact == Artifact::Stone_Jar ||
         $artifact == Artifact::Ceremonial_Rattle ||
         $artifact == Artifact::Sacred_Drum ||
-        $artifact == Artifact::Traders_Coins ||
         $artifact == Artifact::Stone_Key ||
         $artifact == Artifact::Runes_of_the_Dead ||
         $artifact == Artifact::Charmers_Flute ||
