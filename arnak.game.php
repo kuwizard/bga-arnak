@@ -53,6 +53,9 @@ define ("MUST_DISCARD_SHELL", 33);
 define ("MAY_DISCARD_SHELL", 34);
 define ("CHECK_EXTRA_ACTION", 38);
 define ("WAIT_IDOL_SLOT", 39);
+define ("RESOLVING", 40);
+define ("ASK_RESOURCE_UPGRADE", 41);
+
 
 define ("BOOT", 1);
 define ("SHIP", 2);
@@ -65,6 +68,7 @@ define ("BOOK", 2);
 require_once( "modules/card_effects.php" );
 require_once( "modules/gamedata.php" );
 require_once( "modules/sql_wrappers.php" );
+require_once( "modules/resolver.php" );
 
 class arnak extends  Bga\GameFramework\Table
 {
@@ -564,6 +568,9 @@ class arnak extends  Bga\GameFramework\Table
   protected function getAllDatas() {
     $result = array();
 
+    $resolver = new Resolver($this);
+    
+    
     $current_player_id = $this->getCurrentPlayerId();
 
     $result['players'] = $this->sqlWrapper->getAllPlayers();
@@ -922,7 +929,10 @@ class arnak extends  Bga\GameFramework\Table
         $clientArgs = false;
       }
 
-      if( $cardInfo == Artifact::War_Mask ||
+      if( $cardInfo == Artifact::Traders_Scales ||
+          $cardInfo == Artifact::Traders_Coins ||
+
+          $cardInfo == Artifact::War_Mask ||
           $cardInfo == Artifact::Treasure_Chest ||
           $cardInfo == Artifact::Serpents_Gold ||
           $cardInfo == Artifact::Serpent_Idol ||
