@@ -112,9 +112,6 @@ function (dojo, declare) {
       {x: 67.5, y: 32.2, w: 26.5, h: 4},
       ]
     ],
-    restoreGlobals: function() {
-      this.turnEnded = false;
-    },
     setup: function( gamedatas )
     {
       window.close = function() {};  // I am so sorry...
@@ -137,7 +134,6 @@ function (dojo, declare) {
       this.templeTilePicker = this.createTempleTilesPicker();
       this.round = this.gamedatas.round;
       this.boonsBeingShown = {};
-      this.restoreGlobals();
 
       this.itemSupply = CardPlace(Object.values(gamedatas.itemSupply));
       this.artSupply = CardPlace(Object.values(gamedatas.artSupply));
@@ -2099,7 +2095,6 @@ function (dojo, declare) {
       }, this, function(result) {});
     },
     cancelClientstate: function(evt) {
-      this.restoreGlobals();
       this.restoreServerGameState();
       dojo.query(".active").removeClass("active");
       dojo.query(".selected").removeClass("selected");
@@ -2344,7 +2339,6 @@ function (dojo, declare) {
       this.ajaxcall("/arnak/arnak/endTurn.html", {
         lock: true
       }, this, function(result) {});
-      this.turnEnded = true;
     },
     passConfirmString: function(playCard = false) {
       var remainingActions = [];
@@ -2523,9 +2517,6 @@ function (dojo, declare) {
       this.stateArgs = StateArgs(args.args);
       dojo.query(".highlight-turn").removeClass("highlight-turn");
       switch(stateName) {
-        case "selectAction":
-          this.restoreGlobals();
-          break;
         case "mustDiscard": case "mustDiscardFree": case "discardForCard": case "mayDiscard":
           dojo.query(".camp-" + this.getActivePlayerId() + " .hand.card").addClass("discardable");
           break;
@@ -2581,9 +2572,7 @@ function (dojo, declare) {
           dojo.query(".blueSelection").removeClass("blueSelection");
 
           if (this.prefs[102].value == 1 && this.isCurrentPlayerActive() &&
-          Object.values(this.gamedatas.players).filter(a => !a.passed).length > 1 &&
-          !this.turnEnded
-          ) {
+          Object.values(this.gamedatas.players).filter(a => !a.passed).length > 1) {
             this.endTurn();
           }
           break;
@@ -2615,8 +2604,6 @@ function (dojo, declare) {
         case "artActivateAss":
           dojo.query(".arnak-board .assistant:not(.position-special1)").addClass("highlight-turn");
           break;
-      case 'dummmy':
-        break;
       }
     },
     onLeavingState: function( stateName )
