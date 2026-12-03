@@ -2909,6 +2909,14 @@ class arnak extends  Bga\GameFramework\Table
 //
 //
 
+    //only for alpha naraksurpriseshipment, options ID changed
+    if ($from_version <= 2612031814) {
+      $surpriseShipmentOption = $this->bga->tableOptions->get(101);
+      $distributionHackOption = $this->bga->tableOptions->get(102);
+      $this->bga->tableOptions->set(103, $surpriseShipmentOption);
+      $this->bga->tableOptions->set(130, $distributionHackOption);
+    }
+
     if ($from_version <= 2609130043) {
       //Set global for small site with 'buyfreeitem' effect
       $this->setGameStateValue("free-item-site-id", 1);
