@@ -300,7 +300,7 @@ function (dojo, declare) {
         this.updatePlayerGuards(player_id);
         this.playerPass(player_id, player.passed);
       }
-      this.addTooltipHtml("arn-staff", "<h3>" + this.tooltips.staff.header + "</h3><div>" + this.tooltips.staff.text + "</div>", this.tooltipDelay);
+      this.addTooltipHtml("arn-staff", this.tooltips.staffText(gamedatas.red_moon_staff), this.tooltipDelay);
       this.addTooltipHtml("start-player", "<h3>" + this.tooltips.startPlayer.header + "</h3><div>" + this.tooltips.startPlayer.text + "</div>", this.tooltipDelay);
 
       var siteMeeples = [];
@@ -317,6 +317,7 @@ function (dojo, declare) {
 
       //dojo.query(".hand.card, .play.card").connect("click", this, "handClick");
       dojo.addClass(dojo.query(".staff-parent")[0], "round" + this.round);
+      dojo.addClass(dojo.query("#arn-staff")[0], gamedatas.red_moon_staff ? "red" : "blue");
 
       for (var locationId in gamedatas.sites)
         this.siteBoxes[locationId].numSlots = gamedatas.sites[locationId].slots.length;

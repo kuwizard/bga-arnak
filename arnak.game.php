@@ -519,6 +519,7 @@ class arnak extends  Bga\GameFramework\Table
     $result['bird_temple'] = $this->birdTemple();
     $result["turn_based"] = $this->bga->tableOptions->isTurnBased();
     $result['surprise_shipment'] = $this->surpriseShipment();
+    $result['red_moon_staff'] = $this->redMoonStaff();
     $result['start_player'] = $this->getGameStateValue("start-player");
 
     $result['material'] = $this->gameData->mergedMaterial();
@@ -586,6 +587,10 @@ class arnak extends  Bga\GameFramework\Table
 
   function surpriseShipment() {
     return $this->bga->tableOptions->get(103) == 1;
+  }
+
+  function redMoonStaff() {
+    return $this->bga->tableOptions->get(110) == 1;
   }
 
   function staffPosition() {
@@ -1030,8 +1035,11 @@ class arnak extends  Bga\GameFramework\Table
         continue;
       }
 
-      $notif = [["msg" => clienttranslate('Removing ${cardName} from the supply')]];
-      $this->sqlWrapper->moveCard($cards[0], null, 'discard', $notif);
+      $num = min(count($cards), $this->redMoonStaff() ? 2 : 1);
+      for ($i = 0; $i < $num; $i++) {
+        $notif = [["msg" => clienttranslate('Removing ${cardName} from the supply')]];
+        $this->sqlWrapper->moveCard($cards[$i], null, 'discard', $notif);
+      }
     }
   }
 

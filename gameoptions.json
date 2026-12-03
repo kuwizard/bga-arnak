@@ -24,5 +24,24 @@
             }
         },
         "default": 0
+    },
+    "110": {
+        "name": "Red Moon Staff",
+        "values": {
+            "0": {
+                "name": "Disabled"
+            },
+            "1": {
+                "name": "Enabled"
+            }
+        },
+        "displaycondition": [
+          {
+            "type": "otheroption",
+            "id": 103,
+            "value": 1
+          }
+        ],
+        "default": 0
     }
 }
