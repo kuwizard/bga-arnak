@@ -49,8 +49,13 @@ class Tooltips {
     this.siteBoxes = siteBoxes;
     this.researchBoxes = researchBoxes;
     this.birdTemple = birdTemple;
-    this.staff = {header: _("Moon Staff"), text: _("Moon staff is moved 1 slot to the right at the end of every round. Cards to the left of the staff are artifacts, while the cards to the right of the staff are items.")};
     this.startPlayer = {header: _("Starting player"), text: _("This player plays first in the current round. The token is passed to the next player at the end of each round.")};
+  }
+  staffText(redMoon) {
+    var title = redMoon ? _("Red Moon Staff") : _("Moon Staff");
+    var text = _("Moon staff is moved 1 slot to the right at the end of every round. Cards to the left of the staff are artifacts, while the cards to the right of the staff are items.");
+    text += "<br/>" + this.fsr(_("At the end of the round, the ${title} exiles ${num} ${items} and ${num} ${artifacts} closest to it."), {title: title, num: redMoon ? 2 : 1, items: redMoon ? _("items") : _("item"), artifacts: redMoon ? _("artifacts") : _("artifact")});
+    return "<h3>" + title + "</h3><div>" + text + "</div>";
   }
   costText(resources) {
     var texts = [];

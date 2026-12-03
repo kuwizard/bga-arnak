@@ -884,12 +884,18 @@ For back boons
     width: 142px; height: 142px;
     background: url('../img/cardboard_css_sprite.jpg') -3311px -1604px;
 }
-.staff {
+.staff.blue {
     width: 225px;
     height: 656px;
     background: url(../img/cardboard_css_sprite.jpg) -2680px -1417px;
     clip-path: url(#staff-path);
-    
+}
+
+.staff.red{
+    width: 225px;
+    height: 656px;
+    background: url(../img/red_moon_staff.png);
+    clip-path: url(#staff-path);
 }
 
 .staff-parent {
