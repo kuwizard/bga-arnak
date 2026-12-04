@@ -1,0 +1,25 @@
+<?php
+declare(strict_types=1);
+
+namespace Bga\Games\arnak\States;
+
+use Bga\GameFramework\StateType;
+use Bga\GameFramework\States\GameState;
+use Bga\GameFramework\States\PossibleAction;
+use arnak;
+
+class Resolving extends GameState
+{
+  function __construct (protected arnak $game) {
+    parent::__construct($game,
+      id: RESOLVING,
+      type: StateType::GAME,
+      transitions: ["upgradeResource" => ASK_RESOURCE_UPGRADE, "resolved" => AFTER_MAIN]
+    );
+    $this->game = $game;
+  }
+
+  function onEnteringState(int $activePlayerId) {
+    
+  }
+}
