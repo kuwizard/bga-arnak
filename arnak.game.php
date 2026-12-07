@@ -124,6 +124,7 @@ class arnak extends  Bga\GameFramework\Table
 
     $this->gameData = new GameData($this);
     $this->sqlWrapper = new SqlWrapper($this);
+    $this->resolver = new Resolver($this);
   }
 
   /*

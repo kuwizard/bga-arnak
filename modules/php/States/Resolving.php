@@ -14,12 +14,16 @@ class Resolving extends GameState
     parent::__construct($game,
       id: RESOLVING,
       type: StateType::GAME,
-      transitions: ["upgradeResource" => ASK_RESOURCE_UPGRADE, "resolved" => AFTER_MAIN]
+      transitions: [
+        "upgradeResource" => ASK_RESOURCE_UPGRADE,
+        "checkExtraAction" => CHECK_EXTRA_ACTION
+      ]
     );
     $this->game = $game;
   }
 
   function onEnteringState(int $activePlayerId) {
-    
+    $nextState = $game->resolver->run();
+    $game->gamestate->nextState($nextState);
   }
 }

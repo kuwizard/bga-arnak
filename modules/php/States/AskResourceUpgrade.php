@@ -14,14 +14,19 @@ class AskResourceUpgrade extends GameState
     parent::__construct($game,
       id: ASK_RESOURCE_UPGRADE,
       type: StateType::ACTIVE_PLAYER,
-      transitions: ["upgrade" => RESOLVING]
+      transitions: ["resolving" => RESOLVING]
     );
     $this->game = $game;
   }
 
   #[PossibleAction]
   public function actUpgradeResource(int $upgradeOption) {
-    $game->resolver->returnAsk($upgradeOption);
+    $game->resolver->returnAsk("upgrade", $upgradeOption);
+    $game->gamestate->nextState("resolving");
+  }
+  
+  function zombie(int $playerNo): string {
+    return actUpgradeResource(0);
   }
 }
 
