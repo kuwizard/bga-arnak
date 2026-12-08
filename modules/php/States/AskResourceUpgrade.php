@@ -14,17 +14,20 @@ class AskResourceUpgrade extends GameState
     parent::__construct($game,
       id: ASK_RESOURCE_UPGRADE,
       type: StateType::ACTIVE_PLAYER,
+      description: clienttranslate('${actplayer} may upgrade'),
+      descriptionMyTurn: clienttranslate('${you} may upgrade'),
       transitions: ["resolving" => RESOLVING]
     );
     $this->game = $game;
   }
 
   #[PossibleAction]
-  public function actUpgradeResource(int $upgradeOption) {
-    $game->resolver->returnAsk("upgrade", $upgradeOption);
-    $game->gamestate->nextState("resolving");
+  public function actUpgradeResource(int $upgradeType) {
+    $this->game->dump("Possible","lalalala");
+    $this->game->resolver->returnAsk("upgrade", $upgradeType);
+    $this->game->gamestate->nextState("resolving");
   }
-  
+
   function zombie(int $playerNo): string {
     return actUpgradeResource(0);
   }

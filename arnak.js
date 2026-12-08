@@ -2408,6 +2408,10 @@ function (dojo, declare) {
     upgrade: function(type) {
       var stateArgs = this.stateArgs.get();
       switch(this.gamedatas.gamestate.name) {
+        case "AskResourceUpgrade":
+          console.log(type);
+          this.bgaPerformAction('actUpgradeResource', {upgradeType: type});
+          break;
         case "assUpgrade":
           this.ajaxcall("/arnak/arnak/useAssistant.html", {
             assNum: stateArgs.assistantNum,
@@ -2460,14 +2464,10 @@ function (dojo, declare) {
           }, this, function(result) {});
       }
     },
-    upgrade1: function(evt) {
-      this.upgrade(1);
-    },
-    upgrade2: function(evt) {
-      this.upgrade(2);
-    },
-    upgradeCancel: function(evt) {
-      this.upgrade(0)
+    upgradeFn: function(type) {
+      return function(evt) {
+        this.upgrade(type);
+      };
     },
     selectCardAmt1: function(evt) {
       this.selectCardAmt(1);
@@ -2891,6 +2891,7 @@ function (dojo, declare) {
     },
     onEnteringState: function( stateName, args )
     {
+      console.log(stateName);
       this.stateArgs = StateArgs(args.args);
       dojo.query(".highlight-turn").removeClass("highlight-turn");
       dojo.query(".idol-highlight").removeClass("idol-highlight");
@@ -3128,10 +3129,10 @@ function (dojo, declare) {
             this.addActionButton("button_uncover_idol", _("Move one idol back"), this.uncoverFn(true));
             this.addActionButton("button_skip_uncover", _("Skip effect"), this.uncoverFn(false));
             break;
-          case 'idolUpgrade': case 'researchUpgrade': case "assUpgrade": case "guardUpgrade": case 'cardUpgrade':
-            this.addActionButton("button_upgrade_1", tabletIcon + arrow + arrowheadIcon, 'upgrade1');
-            this.addActionButton("button_upgrade_2", arrowheadIcon + arrow + jewelIcon, 'upgrade2');
-            this.addActionButton("button_upgrade_cancel", _("I don't want to trade"), 'upgradeCancel');
+          case 'idolUpgrade': case 'researchUpgrade': case "assUpgrade": case "guardUpgrade": case 'cardUpgrade': case 'AskResourceUpgrade':
+            this.addActionButton("button_upgrade_1", tabletIcon + arrow + arrowheadIcon, this.upgradeFn(1));
+            this.addActionButton("button_upgrade_2", arrowheadIcon + arrow + jewelIcon, this.upgradeFn(2));
+            this.addActionButton("button_upgrade_cancel", _("I don't want to trade"), this.upgradeFn(0));
             break;
           case "assJewelArrowhead":
             this.addActionButton("button_arrowhead", arrowheadIcon, 'getArrowhead');

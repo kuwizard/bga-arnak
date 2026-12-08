@@ -23,7 +23,7 @@ class Resolving extends GameState
   }
 
   function onEnteringState(int $activePlayerId) {
-    $nextState = $game->resolver->run();
-    $game->gamestate->nextState($nextState);
+    $nextState = $this->game->resolver->run();
+    $this->game->gamestate->nextState($nextState);
   }
 }

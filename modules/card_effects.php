@@ -21,16 +21,17 @@ class CardEffects {
   function gainCardResource($resName, $amt) {
     $this->game->gainResource($resName, $this->playerId, $amt, $this->origin());
   }
-  function origin($resName, $amt) {
+
+  function origin() {
     return array("component" => "card", "arg" => $this->activeCard);
   }
+
   function artEffect($artifact, $arg, $fromHand) {
     $game = $this->game;
     $game->gamestate->nextState("playArt");
 
-    $resolver = new Resolver();
     $resolvingSteps = [];
-    $addStep = function ($type, $args) use (&$steps){
+    $addStep = function ($type, $args) use (&$resolvingSteps){
       array_push($resolvingSteps, (object)["type" => $type, "args" => $args]);
     };
 
@@ -159,8 +160,8 @@ class CardEffects {
         }
         break;
       case Artifact::Traders_Scales:
-        addStep(ResolverType::UpgradeResource, []);
-        addStep(ResolverType::GainResource, ["res" => "coins", "amt" => 3, "origin" => $this->origin()]);
+        $addStep(ResolverType::UpgradeResource, []);
+        $addStep(ResolverType::GainResource, ["res" => "coins", "amt" => 3, "origin" => $this->origin()]);
         // $choices = JSON_DECODE($arg);
         // if (count($choices) != 1) {
           // throw new BgaUserException("Invalid upgrade count");
@@ -277,8 +278,8 @@ class CardEffects {
         }
         break;
       case Artifact::Traders_Coins:
-        addStep(ResolverType::UpgradeResource, []);
-        addStep(ResolverType::GainResource, ["res" => "coins", "amt" => 2, "origin" => $this->origin()]);
+        $addStep(ResolverType::UpgradeResource, []);
+        $addStep(ResolverType::GainResource, ["res" => "coins", "amt" => 2, "origin" => $this->origin()]);
         // $choices = JSON_DECODE($arg);
         // if (count($choices) != 1) {
           // throw new BgaUserException("Invalid upgrade count");
@@ -585,7 +586,7 @@ class CardEffects {
     }
 
     if (count($resolvingSteps) > 0) {
-      $resolver->init("checkExtraAction", $resolvingSteps);
+      $game->resolver->init("checkExtraAction", $resolvingSteps);
       $game->gamestate->nextState("resolving");
     }
     else if( $artifact == Artifact::War_Mask ||

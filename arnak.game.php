@@ -386,6 +386,8 @@ class arnak extends  Bga\GameFramework\Table
       };
 
       $cards = array_merge($cards, [
+        Artifact::Traders_Coins,
+        Artifact::Traders_Scales,
         Artifact::Guardians_Ocarina,
         Artifact::Decorated_Horn,
         Artifact::Sacred_Drum,
@@ -569,9 +571,6 @@ class arnak extends  Bga\GameFramework\Table
   protected function getAllDatas() {
     $result = array();
 
-    $resolver = new Resolver($this);
-    
-    
     $current_player_id = $this->getCurrentPlayerId();
 
     $result['players'] = $this->sqlWrapper->getAllPlayers();
