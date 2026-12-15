@@ -409,12 +409,12 @@ button.layout-button {
     transition: background-color 1s;
 }
 
-html:not(.dark) .player-board.passed {
-    background-color: #b7b0a8;
+html:not(.dark) .player-board.roundedboxdisabled {
+    --game-bga-player-panel-background-disabled: #b7b0a8;
 }
 
-html:is(.dark) .player-board.passed {
-    background-color: #3f3f3f;
+html:is(.dark) .player-board.roundedboxdisabled {
+    --game-bga-player-panel-background-disabled: #3f3f3f;
 }
 
 .card-wrap {

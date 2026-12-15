@@ -204,7 +204,7 @@ function (dojo, declare) {
           dojo.place(handAmtDiv, handDiv)
         }
 
-        var playerBoard = dojo.query("#player_board_" + player_id)[0];
+        var playerBoard = this.bga.playerPanels.getElement(player_id);
         if (gamedatas.turn_based) {
           dojo.place(dojo.create("button", {class: "display-deck", id: "display-deck-" + player_id, "data-id": player_id, innerHTML: _("Display player's deck")}), playerBoard);
         }
@@ -561,7 +561,7 @@ function (dojo, declare) {
       }
     },
     addOverviewMeeple(playerId) {
-      var resWrap = dojo.query("#player_board_" + playerId + " .counter-wrap.meeple")[0];
+      var resWrap = dojo.query(".counter-wrap.meeple", this.bga.playerPanels.getElement(playerId))[0];
       var color = this.playerColor(playerId);
       var overviewMeeple = dojo.create("div", {class: "meeple " + color});
       dojo.place(overviewMeeple, resWrap);
@@ -762,7 +762,7 @@ function (dojo, declare) {
         numDiv.innerHTML = handAmt;
         dojo.query(".player-name", numDiv.parentNode)[0].style.color = "#" + this.gamedatas.players[playerId].color;
       }
-      dojo.query("#player_board_" + playerId + " .counter-number-handsize")[0].innerHTML = handAmt;
+      dojo.query(".counter-number-handsize", this.bga.playerPanels.getElement(playerId))[0].innerHTML = handAmt;
       this.updatePlay(playerId);
       this.updateDeck(playerId);
       this.updateSupplyCounters();
@@ -932,16 +932,15 @@ function (dojo, declare) {
         this.updateTravelIcons(playerId);
       }
       else {
-        var resNumber = dojo.query("#player_board_" + playerId + " .counter-number-" + resName)[0];
+        var resNumber = dojo.query(".counter-number-" + resName, this.bga.playerPanels.getElement(playerId))[0];
         resNumber.innerHTML = this.gamedatas.players[playerId].resources[resName];
       }
     },
     updateTravelIcons: function(playerId) {
       var playerResources = this.gamedatas.players[playerId].resources;
-      var playerBoard = dojo.query("#player_board_" + playerId)[0];
 
       var placeIcon = 0;
-      var travelWrap = dojo.query(".travel-icons-wrap", playerBoard)[0];
+      var travelWrap = dojo.query(".travel-icons-wrap", this.bga.playerPanels.getElement(playerId))[0];
       for (var resName of this.travelResources()) {
         var divIcons = dojo.query("." + resName, travelWrap);
         var amt = playerResources[resName];
@@ -1203,7 +1202,7 @@ function (dojo, declare) {
       }
     },
     updateEffects(playerId) {
-      var effectsWrap = dojo.query("#player_board_" + playerId + " .effects-wrap")[0];
+      var effectsWrap = dojo.query(".effects-wrap", this.bga.playerPanels.getElement(playerId))[0];
       var playerEffects = this.gamedatas.players[playerId].effects;
       for (var i = 0; i < playerEffects.length; i++) {
         var effect =  playerEffects[i];
@@ -1349,9 +1348,10 @@ function (dojo, declare) {
       return {x: x, y: y};
     },
     playerPass(playerId, pass = true) {
-      var playerBoard = dojo.byId("overall_player_board_" + playerId);
-      dojo.toggleClass(playerBoard, "passed", pass);
-      this.gamedatas.players[playerId].passed = pass;
+      if (pass)
+        this.bga.gameui.disablePlayerPanel(playerId);
+      else
+        this.bga.gameui.enablePlayerPanel(playerId)
     },
     handClick: function(evt, force = false) {
       var cardDiv = evt.target;
@@ -2336,7 +2336,7 @@ function (dojo, declare) {
     },
     passConfirmString: function(playCard = false) {
       var remainingActions = [];
-      if (dojo.query("#player_board_" + this.player_id + " .counter-wrap .meeple").length > 0) {
+      if (dojo.query(".counter-wrap .meeple", this.bga.playerPanels.getElement(this.player_id)).length > 0) {
         remainingActions.push(_("archaeologists remaining"));
       }
       var nonFears = 0;
@@ -2998,9 +2998,8 @@ function (dojo, declare) {
 
       var s = JSON.parse(args.source);
       if (s && !resIdol) {
-        var toId = "overall_player_board_" + args.player_id;
+        var toId = this.bga.playerPanels.getElement(args.player_id).parentNode.id;
         var fromId;
-        var q;
         switch(s.component) {
           case "card":
             fromId = "card-" + s.arg;
@@ -3072,7 +3071,7 @@ function (dojo, declare) {
       var a = notif.args;
       var color = this.playerColor(a.playerId);
       if (a.siteFrom === null) {
-        this.fadeOutAndDestroy(dojo.query("#player_board_" + a.playerId + " .counter-wrap .meeple:not(.onboard)")[0]);
+        this.fadeOutAndDestroy(dojo.query(".counter-wrap .meeple:not(.onboard)", this.bga.playerPanels.getElement(a.playerId))[0]);
       }
       var meepleDiv = dojo.query(".camp-" + a.playerId + " .meeple:not(.onboard)")[0];
       if (a.siteFrom !== null) {
@@ -3368,7 +3367,7 @@ function (dojo, declare) {
       }
       dojo.place(
       this.makeTempleTile(color, numPickTile),
-      dojo.query("#player_board_" + a.player_id + " .temple-wrap")[0]
+      dojo.query(".temple-wrap", this.bga.playerPanels.getElement(a.player_id))[0]
       );
       this.updateTempleTooltips();
     },
@@ -3381,7 +3380,7 @@ function (dojo, declare) {
       }
     },
     notif_passStartMarker: function(notif) {
-      dojo.place(dojo.byId("start-player"), dojo.query("#player_board_" + notif.args.player_id + " .res-wrap")[0]);
+      dojo.place(dojo.byId("start-player"), dojo.query(".res-wrap", this.bga.playerPanels.getElement(notif.args.player_id))[0]);
     },
     notif_moveStaff: function(notif) {
       var staff = dojo.query(".staff-parent")[0];
